@@ -1,0 +1,8 @@
+Fetching 1400 TCEs (700 per class)
+50/1400  ok=50 fail=0
+100/1400  ok=100 fail=0
+150/1400  ok=150 fail=0
+200/1400  ok=200 fail=0
+250/1400  ok=250 fail=0
+300/1400  ok=300 fail=0
+350/1400  ok=350 fail=0
