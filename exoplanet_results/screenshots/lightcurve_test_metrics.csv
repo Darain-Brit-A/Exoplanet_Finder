@@ -1,0 +1,4 @@
+,Precision,Recall,F1,ROC_AUC,PR_AUC,threshold,False alarms
+BLS SNR (baseline),0.6154,0.9412,0.7442,0.6707,0.5439,5.3195,60.0
+CNN – slide 5,0.8654,0.8824,0.8738,0.9009,0.8381,0.6681,14.0
+CNN – dual view,0.8716,0.9314,0.9005,0.9583,0.963,0.3477,14.0

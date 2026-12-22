@@ -44,7 +44,9 @@ GLOBAL_BINS, LOCAL_BINS = 201, 61
 
 
 def curl(url, out=None, timeout=90):
-    cmd = ["curl", "-sS", "--ssl-no-revoke", "-m", str(timeout), "-f", url]
+    cmd = ["curl", "-sS", "-f", "--retry", "3", "-m", str(timeout), url]
+    if os.name == "nt":                      # Windows-only flag (antivirus TLS interception)
+        cmd.insert(1, "--ssl-no-revoke")
     if out:
         cmd += ["-o", out]
     r = subprocess.run(cmd, capture_output=True)

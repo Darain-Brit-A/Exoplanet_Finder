@@ -1,43 +1,66 @@
 # Deep Learning Exoplanet Finder
 
-Code for the CIA 1 project described in `Exoplanet_Finder_Presentation.pptx`.
+A 1D CNN that scores Kepler transit signals by how likely they are to be planets. CIA 1 project, built from `Exoplanet_Finder_Presentation.pptx`.
+
+## Results (test stars never used for training or tuning)
+
+**Light curves: 210 signals, half of them planet candidates**
+
+| Model | Precision | Recall | F1 | ROC-AUC (95 % interval) | False alarms |
+|---|---|---|---|---|---|
+| BLS baseline | 0.615 | 0.941 | 0.744 | 0.671 (0.586 to 0.746) | 60 |
+| CNN, slide-5 design | 0.817 | 0.873 | 0.844 | 0.883 (0.834 to 0.929) | 20 |
+| **CNN, dual view** | **0.855** | **0.922** | **0.887** | **0.952 (0.921 to 0.978)** | **16** |
+
+**Catalogue features (15,737 labelled signals):** ROC-AUC 0.973 for the MLP, 0.973 for XGBoost, 0.970 for Random Forest, 0.940 for Logistic Regression.
+
+The scores rank candidates for checking. They do not confirm planets.
 
 ## Files
 
-| File | What it does | Slide |
-|---|---|---|
-| `src/data_utils.py` | Loads the TCE CSV, joins DR24 labels (PC = 1, AFP/NTP = 0, UNK dropped), feature prep | 4 |
-| `src/fetch_lightcurves.py` | Downloads real Kepler light curves from MAST; removes outliers, flattens, normalises, builds global (201) and local (61) views; computes the BLS baseline SNR | 6, 7 |
-| `src/build_notebook.py` | Generates `Exoplanet_Finder.ipynb` | – |
-| `Exoplanet_Finder.ipynb` | EDA, star-level split, MLP + LogReg/RF/XGBoost on catalogue features, slide-5 1D CNN, dual-view CNN, CNN vs BLS, ranked candidates. Saves every plot to `screenshots/` | 3–9 |
-| `app.py` | Streamlit demo: inspect a signal, ranked list, catalogue scorer, metrics | 9 |
-| `data/dr24_labels.csv` | Labels (`av_training_set`) from the NASA Exoplanet Archive | 4 |
+| File | What it is |
+|---|---|
+| `Exoplanet_Finder_Final.ipynb` | The whole project in one commented notebook, with its Colab outputs |
+| `model_training.py` | Feature preparation and model training only |
+| `app.py`, `.streamlit/config.toml` | Streamlit frontend and its colours |
+| `Exoplanet_Finder_Code.pdf` | Printable listing of the notebook code and `app.py` |
+| `Model_Training_Code.pdf` | Printable listing of `model_training.py` |
+| `Model_Training_Explained.pdf` | Slide-style explanation of `model_training.py` |
+| `screenshots/`, `models/` | Charts and metrics, trained models |
+| `data/` | NASA labels, light-curve index, processed light curves |
+| `src/` | Scripts that build the notebook and PDFs, plus the light-curve downloader |
 
-## How to run
+`Exoplanet_Finder.ipynb` and `exoplanet_results/` are the first version from November. Its models were trained without a fixed seed, so its numbers differ slightly.
+
+## Run the frontend
 
 ```powershell
 pip install -r requirements.txt
 ```
-
-1. Labels are already in `data/`. To re-download them:
-```powershell
-curl.exe --ssl-no-revoke -L "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+kepid,tce_plnt_num,av_training_set,av_pred_class+from+q1_q17_dr24_tce&format=csv" -o data/dr24_labels.csv
-```
-2. Download and preprocess the light curves. This takes about 40 min, and it resumes: finished stars are skipped.
-```powershell
-python src/fetch_lightcurves.py --n-per-class 700 --workers 16
-```
-3. Open and run the notebook. Plots and metric CSVs are written to `screenshots/` and models to `models/`.
-```powershell
-python -m jupyter lab Exoplanet_Finder.ipynb
-```
-4. Launch the demo app. It needs the models from step 3.
 ```powershell
 python -m streamlit run app.py
 ```
 
-## Notes
-* All splits are **by star** (`kepid`), so no star appears in both train and test.
-* Class imbalance is handled with class weights. We report Precision, Recall, F1, ROC-AUC and PR-AUC.
-* Downloads call `curl --ssl-no-revoke` because Python's SSL check is intercepted on this machine.
-* The model scores support candidate screening. They do not confirm planets.
+The first start can take up to a minute while TensorFlow loads. After that, pages open in about a second. Restart the app after changing its code.
+
+| Page | What it shows |
+|---|---|
+| Candidates | Signals ranked by the dual-view CNN. Pick one to see its light curve, scores and NASA label |
+| Try values | Change a signal's measurements and watch the MLP score move |
+| Results | False alarms, ROC-AUC with intervals, and all metrics |
+| How it works | The method, the fairness checks and the limits |
+
+## Run the notebook
+
+In Google Colab: upload the notebook, upload `q1_q17_dr24_tce_2026.11.22_04.41.55.csv` in the Files panel, then *Runtime > Run all*. It takes roughly 15 minutes on a CPU runtime. The labels and light curves are downloaded from NASA by the notebook.
+
+`model_training.py` needs the processed light curves in `data/lightcurves/`. The folder here has all the test stars but only part of the training and validation stars. To get the rest:
+
+```powershell
+python src/fetch_lightcurves.py --n-per-class 700 --workers 16
+```
+
+## Data sources
+
+* NASA Exoplanet Archive: Kepler Q1-Q17 DR24 TCE table and its `av_training_set` labels
+* MAST: Kepler long-cadence light curves

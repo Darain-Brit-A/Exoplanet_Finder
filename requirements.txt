@@ -11,3 +11,4 @@ joblib
 nbformat
 jupyterlab
 streamlit
+plotly

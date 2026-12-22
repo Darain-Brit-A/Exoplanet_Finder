@@ -29,6 +29,28 @@ This notebook implements the pipeline proposed in our presentation:
 > ⚠️ The model **supports candidate screening; it does not independently confirm a planet.**
 """)
 
+md(r"""
+### ▶️ Running on Google Colab
+1. Upload `exoplanet_project.zip` to the top level of your Google Drive (**My Drive**).
+2. *Runtime → Change runtime type → T4 GPU* (optional — CPU also works, just slower).
+3. *Runtime → Run all*. The cell below mounts Drive, unzips the project and moves into it. On a local machine it does nothing.
+""")
+
+code(r"""
+import os, sys
+IN_COLAB = 'google.colab' in sys.modules
+if IN_COLAB:
+    from google.colab import drive
+    drive.mount('/content/drive')
+    ZIP = '/content/drive/MyDrive/exoplanet_project.zip'
+    assert os.path.exists(ZIP), f'Upload exoplanet_project.zip to My Drive first ({ZIP} not found)'
+    if not os.path.exists('/content/project/src'):
+        !unzip -q -o "$ZIP" -d /content/project
+    os.chdir('/content/project')
+    !pip -q install astropy xgboost
+print('Working directory:', os.getcwd())
+""")
+
 code(r"""
 import os, sys, json, warnings
 warnings.filterwarnings('ignore')
@@ -245,6 +267,12 @@ It also computes the **BLS (Box Least Squares) signal-to-noise** at the catalogu
 """)
 
 code(r"""
+# Download + preprocess the light curves (skips stars already in data/lightcurves/).
+# On Colab this takes roughly 10–30 min depending on MAST's speed.
+!python src/fetch_lightcurves.py --n-per-class 700 --workers 16
+""")
+
+code(r"""
 lc_meta = pd.read_csv('data/lc_subset.csv')
 rows, G, L = [], [], []
 for r in lc_meta.itertuples():
@@ -331,8 +359,8 @@ def cnn_dual():
     return keras.Model([gi, li], layers.Dense(1, activation='sigmoid', name='P_planet')(x), name='CNN_dual_view')
 
 def compile_fit(model, Xtr_, ytr_, Xva_, yva_, epochs=80):
-    model.compile(keras.optimizers.Adam(1e-3), 'binary_crossentropy',
-                  [keras.metrics.AUC(name='auc'), keras.metrics.Precision(name='precision'), keras.metrics.Recall(name='recall')])
+    model.compile(optimizer=keras.optimizers.Adam(1e-3), loss='binary_crossentropy',
+                  metrics=[keras.metrics.AUC(name='auc'), keras.metrics.Precision(name='precision'), keras.metrics.Recall(name='recall')])
     cbs = [keras.callbacks.EarlyStopping(monitor='val_auc', mode='max', patience=15, restore_best_weights=True),
            keras.callbacks.ReduceLROnPlateau(monitor='val_auc', mode='max', factor=0.5, patience=6)]
     return model.fit(Xtr_, ytr_, validation_data=(Xva_, yva_), epochs=epochs, batch_size=32, callbacks=cbs, verbose=2)
@@ -473,6 +501,13 @@ md(r"""
 * **Light-curve CNN:** the slide-5 1D CNN learns transit shapes from real Kepler photometry. The **dual-view extension** adds a close-up of the transit and gives the best CNN results.
 * **vs BLS:** BLS SNR only measures *how significant* a dip is, so it flags most eclipsing binaries and many systematics as planets. The CNN looks at the dip's *shape*, which cuts false alarms (see §6). This is the "measurable benefit" slide 8 asked for.
 * **Limitations:** only 1,400 light curves (≈1 year each) were downloaded to keep the prototype laptop-sized. Training on all ~15k TCEs with full Q1–Q17 data should improve the CNN further. Results are **screening scores, not confirmations**.
+""")
+
+code(r"""
+# Save results back to Google Drive (Colab deletes /content when the session ends)
+if IN_COLAB:
+    !zip -q -r /content/drive/MyDrive/exoplanet_results.zip screenshots models data/lc_index.csv Exoplanet_Finder.ipynb
+    print('Saved → My Drive/exoplanet_results.zip')
 """)
 
 nb["cells"] = cells

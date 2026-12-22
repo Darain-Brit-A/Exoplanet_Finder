@@ -1,0 +1,71 @@
+{
+  "tabular": {
+    "Precision": {
+      "MLP (deep)": 0.6986,
+      "Logistic Regression": 0.6233,
+      "Random Forest": 0.8023,
+      "XGBoost": 0.7827
+    },
+    "Recall": {
+      "MLP (deep)": 0.9533,
+      "Logistic Regression": 0.9495,
+      "Random Forest": 0.8953,
+      "XGBoost": 0.929
+    },
+    "F1": {
+      "MLP (deep)": 0.8063,
+      "Logistic Regression": 0.7526,
+      "Random Forest": 0.8463,
+      "XGBoost": 0.8496
+    },
+    "ROC_AUC": {
+      "MLP (deep)": 0.971,
+      "Logistic Regression": 0.9398,
+      "Random Forest": 0.9697,
+      "XGBoost": 0.9734
+    },
+    "PR_AUC": {
+      "MLP (deep)": 0.8975,
+      "Logistic Regression": 0.7645,
+      "Random Forest": 0.8947,
+      "XGBoost": 0.9077
+    }
+  },
+  "lightcurve": {
+    "Precision": {
+      "BLS SNR (baseline)": 0.6154,
+      "CNN \u2013 slide 5": 0.8654,
+      "CNN \u2013 dual view": 0.8716
+    },
+    "Recall": {
+      "BLS SNR (baseline)": 0.9412,
+      "CNN \u2013 slide 5": 0.8824,
+      "CNN \u2013 dual view": 0.9314
+    },
+    "F1": {
+      "BLS SNR (baseline)": 0.7442,
+      "CNN \u2013 slide 5": 0.8738,
+      "CNN \u2013 dual view": 0.9005
+    },
+    "ROC_AUC": {
+      "BLS SNR (baseline)": 0.6707,
+      "CNN \u2013 slide 5": 0.9009,
+      "CNN \u2013 dual view": 0.9583
+    },
+    "PR_AUC": {
+      "BLS SNR (baseline)": 0.5439,
+      "CNN \u2013 slide 5": 0.8381,
+      "CNN \u2013 dual view": 0.963
+    },
+    "threshold": {
+      "BLS SNR (baseline)": 5.3195,
+      "CNN \u2013 slide 5": 0.6681,
+      "CNN \u2013 dual view": 0.3477
+    },
+    "False alarms": {
+      "BLS SNR (baseline)": 60.0,
+      "CNN \u2013 slide 5": 14.0,
+      "CNN \u2013 dual view": 14.0
+    }
+  }
+}

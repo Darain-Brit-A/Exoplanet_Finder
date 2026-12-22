@@ -1,0 +1,25 @@
+# Light theme: the app is shown on a projector, where dark screens wash out.
+[theme]
+base = "light"
+primaryColor = "#1b64be"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f5fa"
+textColor = "#17202e"
+linkColor = "#1b64be"
+borderColor = "#d5dde8"
+dataframeHeaderBackgroundColor = "#f1f5fa"
+baseRadius = "6px"
+showWidgetBorder = true
+grayTextColor = "#4a5566"
+grayBackgroundColor = "#e9edf3"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+# Auto-reload scans all of TensorFlow on every visit, which froze each page for about 7 seconds.
+# With it off, restart the app after changing the code.
+fileWatcherType = "none"
