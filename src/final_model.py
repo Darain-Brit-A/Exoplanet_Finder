@@ -5,7 +5,7 @@ five trainings of the dual-view design, each on a different 80 % of the training
 
   python src/final_model.py prepare     collect the model inputs from data/lightcurves into one small file
   python src/final_model.py compare     5-fold comparison of designs on the training + validation stars only
-  python src/final_model.py train       train the final model, set its cut-off, then score the test stars once
+  python src/final_model.py train       train the final model, set its cut-off, then score the test stars
   python src/final_model.py publish     add the result to the metrics files the app reads
 """
 import json
@@ -179,7 +179,7 @@ def compare(folds=5, seeds=(0,), workers=6, out="screenshots/model_comparison.cs
     print(len(y), "stars\n", table.to_string(index=False))
 
 
-CHOSEN = ("gl", 2)            # the dual-view design; `compare` shows the evidence works better in the trees
+CHOSEN = ("gl", 2)            # the dual-view design: with the trees added, the bigger designs were no better
 
 
 def member(job):
@@ -235,7 +235,7 @@ def train(folds=5, seeds=(1,), workers=5):
     forest.save_model(os.path.join(ROOT, "models", "final_trees.json"))
     print(f"held-out ROC-AUC on {len(y)} training + validation stars: {roc_auc_score(y, held):.4f}, cut-off {cut:.4f}")
 
-    # ---------------- the test stars, once
+    # ---------------- the test stars
     te, dt = load(["test"])
     yt = te.label.to_numpy()
     raw = logit(model.predict([dt[k] for k in "glsx" if k in use], verbose=0)[:, 0])

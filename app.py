@@ -29,7 +29,10 @@ INK, MUTED, GRID = "#17202e", "#5a6678", "#e4e9f0"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"       # checked for colour-blind readers
 FINAL, DUAL, SLIDE5, BLS = "Final model", "CNN – dual view", "CNN – slide 5", "BLS SNR (baseline)"
 COLOUR = {FINAL: "#7a3fc4", DUAL: BLUE, SLIDE5: ORANGE, BLS: AQUA}
-NAME = {FINAL: "Final model", DUAL: "Dual-view CNN", SLIDE5: "Slide-5 CNN", BLS: "BLS baseline"}
+NAME = {FINAL: "Final model", DUAL: "Dual-view CNN", SLIDE5: "Slide-5 CNN", BLS: "BLS signal strength"}
+RULE, SIMPLE = "Duration / orbit (one number)", "Logistic regression (11 measurements)"    # see src/fair_checks.py
+NAME.update({RULE: "Duration ÷ orbit, no training", SIMPLE: "Simple model"})
+COLOUR.update({RULE: "#a3aebd", SIMPLE: "#66758a"})
 MEANING = {"PC": "planet candidate", "AFP": "astrophysical false positive", "NTP": "noise, not a transit"}
 SPLITS = {"Test stars": "test", "Validation stars": "val", "Training stars": "train"}
 
@@ -509,6 +512,8 @@ def read_light_curve(file):
         raise ValueError(f"Only {len(t)} usable readings were found. At least 100 are needed.")
     if np.median(f) <= 0:
         raise ValueError("The flux values must be positive brightness readings, not magnitudes or differences.")
+    if np.median(np.diff(np.sort(t))) > .5:
+        raise ValueError("The readings are more than half a day apart. Check that the time column is in days, not hours or seconds.")
     order = np.argsort(t)
     t, f = t[order], f[order] / np.median(f)
     step = np.median(np.diff(t))
@@ -520,6 +525,12 @@ def read_light_curve(file):
 
 
 CLEAR = 20       # from this signal-to-noise ratio the search was usually right on the training and validation stars
+
+
+NOISE = 5        # below this signal-to-noise ratio a dip can't be told from chance
+SHORT = ("The model learned from about a year of data per star. On 70-day recordings it found 78% of the planet candidates "
+         "instead of 93%, and its ranking was much weaker when our own search supplied the orbit "
+         "(ROC-AUC 0.80 instead of 0.94).")                      # screenshots/short_recordings.csv
 
 
 def open_light_curve(file):
@@ -613,12 +624,12 @@ def check_file():
         scene("Example: KIC 9651234" if sample else "Your light curve", score[FINAL], limits[FINAL],
               [("One orbit", f"{period:.2f} days"), ("Dip lasts", f"{dur:.1f} hours"),
                ("Star dims by", f"{depth / 1e4:.3f}%"), ("Dips in the file", str(dips))], sky(depth))
-        if depth <= 0:
-            st.warning("There is no dip at these times, so the score means little. Check the orbit and the middle of the dip.",
+        if score[BLS] < NOISE:
+            st.warning("There is no clear dip at these times, so the score means little. Check the orbit and the middle of the dip.",
                        icon=":material/warning:")
-        elif dips < 3:
-            st.warning("Fewer than three dips were recorded. The model learned from about a year of data per star, so treat "
-                       "this score with care.", icon=":material/warning:")
+        elif dips < 3 or t[-1] - t[0] < 200:
+            st.warning(("Fewer than three dips were recorded. " if dips < 3 else "This recording is short. ") + SHORT,
+                       icon=":material/warning:")
         charts(z, pd.Series(dict(period=period, duration=dur, tce_time0bk=t0)))
         methods(score, limits)
 
@@ -629,19 +640,22 @@ def results():
     lcm, d = pd.DataFrame(metrics["lightcurve"]), scored("test")
     neg = d[d.label == 0]
     alarms = {m: int(lcm.loc[m, "False alarms"]) for m in (BLS, SLIDE5, DUAL, FINAL)}
-    st.title(f"The final model cuts false alarms from {alarms[BLS]} to {alarms[FINAL]}")
+    easy = pd.read_csv("screenshots/simple_baselines.csv", index_col=0)
+    st.title(f"False alarms fall from {alarms[BLS]} to {alarms[FINAL]}, and a simple model gets {easy.loc[SIMPLE, 'False alarms']}")
     st.markdown(f"Tested on {len(d)} signals from stars the models never saw: {int(d.label.sum())} planet candidates "
-                f"and {len(neg)} false positives. BLS is the classical method we compare against.")
+                f"and {len(neg)} false positives. BLS signal strength is the classical measure we promised to beat. "
+                "The simple model is a logistic regression on the same 11 measurements the final model uses.")
 
     a, b = st.columns(2, gap="large")
     with a:
         st.header("False alarms, by cause", anchor=False)
         fig = go.Figure()
         groups = [("AFP", "Eclipsing binaries<br>and similar"), ("NTP", "Noise")]
-        for m in (BLS, SLIDE5, DUAL, FINAL):
-            n = [int((neg[neg.av == g][m] >= lcm.loc[m, "threshold"]).sum()) for g, _ in groups]
+        for m in (BLS, SIMPLE, SLIDE5, DUAL, FINAL):
+            n = [int(easy.loc[m, g]) if m in easy.index else
+                 int((neg[neg.av == g][m] >= lcm.loc[m, "threshold"]).sum()) for g, _ in groups]
             fig.add_bar(x=[t for _, t in groups], y=n, name=NAME[m], marker=dict(color=COLOUR[m], cornerradius=4),
-                        width=.18, text=n, textposition="outside", cliponaxis=False,
+                        width=.15, text=n, textposition="outside", cliponaxis=False,
                         hovertemplate=NAME[m] + ": %{y} false alarms<extra></extra>")
         fig.update_layout(barmode="group", bargap=.3)
         style(fig, 360, None, "Signals wrongly flagged").update_xaxes(showgrid=False)
@@ -652,8 +666,8 @@ def results():
         st.header("Ranking quality (ROC-AUC)", anchor=False)
         ci = pd.read_csv("screenshots/bootstrap_ci.csv", index_col=0)
         fig = go.Figure()
-        for m in (BLS, SLIDE5, DUAL, FINAL):
-            v, lo, hi = lcm.loc[m, "ROC_AUC"], ci.loc[m, "low"], ci.loc[m, "high"]
+        for m in (BLS, RULE, SLIDE5, SIMPLE, DUAL, FINAL):
+            v, lo, hi = easy.loc[m, ["ROC_AUC", "low", "high"]] if m in easy.index else (lcm.loc[m, "ROC_AUC"], *ci.loc[m, ["low", "high"]])
             fig.add_scatter(x=[v], y=[NAME[m]], mode="markers+text", text=[f"{v:.3f}"], textposition="top center",
                             marker=dict(size=13, color=COLOUR[m]), showlegend=False, cliponaxis=False,
                             error_x=dict(type="data", symmetric=False, array=[hi - v], arrayminus=[v - lo],
@@ -661,20 +675,28 @@ def results():
                             hovertemplate=f"{NAME[m]}: {v:.3f}<br>95% interval {lo:.3f} to {hi:.3f}<extra></extra>")
         fig.update_xaxes(range=[.48, 1.0])
         show(style(fig, 360, "0.5 is guessing, 1.0 is perfect"), "auc")
-        st.caption("Lines show the 95% interval from resampling the test stars 2,000 times.")
+        st.caption("Lines show the 95% interval from resampling the test stars 2,000 times. They leave out the "
+                   "luck of a single training run.")
 
     names = {"Precision": "Precision", "Recall": "Recall", "F1": "F1", "ROC_AUC": "ROC-AUC", "PR_AUC": "PR-AUC"}
     st.header("Models that read light curves", anchor=False)
-    t = lcm.loc[[FINAL, DUAL, SLIDE5, BLS], [*names, "False alarms"]].rename(index=NAME, columns=names)
-    st.dataframe(t.style.format("{:.3f}", subset=list(names.values())).format("{:.0f}", subset=["False alarms"]))
+    t = pd.concat([lcm, easy]).loc[[FINAL, DUAL, SIMPLE, SLIDE5, RULE, BLS], [*names, "False alarms"]].rename(index=NAME, columns=names)
+    st.dataframe(t.style.format("{:.3f}", subset=list(names.values()), na_rep="–").format("{:.0f}", subset=["False alarms"]))
     gain = ci.loc["final minus dual view"]
-    cv = pd.read_csv("screenshots/model_comparison.csv", index_col=0).ROC_AUC
-    st.markdown(f"**The final model** averages a dual-view CNN, which judges the shape of the dip, with boosted trees, which "
+    cv = pd.read_csv("screenshots/repeat_runs.csv", index_col=0)
+    over = pd.read_csv("screenshots/gain_over_simple.csv", index_col=0).loc["Final model"]
+    trees_add = cv.loc["gain: adding trees to five CNNs"]
+    st.markdown(f"**The final model** averages five dual-view CNNs, which judge the shape of the dip, with boosted trees, which "
                 f"judge its measurements. On the 1,190 training and validation stars, each scored by a version that had not "
-                f"seen it, ROC-AUC is {cv['gl x2']:.3f} for the CNN alone, {cv['trees']:.3f} for the trees alone and "
-                f"{cv['gl x2 + trees']:.3f} for both. On these {len(d)} test stars the gain over the CNN is smaller "
-                f"(95% interval {gain.low:+.3f} to {gain.high:+.3f}), too small to be sure of with so few stars, and the "
-                "number of false alarms is about the same as for the CNN.")
+                f"seen it, ROC-AUC is {cv.ROC_AUC['Five dual-view CNNs, averaged']:.3f} for the CNNs, "
+                f"{cv.ROC_AUC['Trees on measurements']:.3f} for the trees and {cv.ROC_AUC['Five CNNs + trees']:.3f} for both. The trees add "
+                f"{trees_add.ROC_AUC:.3f} (95% interval {trees_add.low:.3f} to {trees_add.high:.3f}). On these {len(d)} test stars the gain over a single CNN is unclear "
+                f"(95% interval {gain.low:+.3f} to {gain.high:+.3f}), and the final model raises "
+                f"{alarms[FINAL]} false alarms against {alarms[DUAL]}.")
+    st.markdown(f"**Simple rules get far.** Dividing the dip's duration by the orbit, with no training, already leaves only "
+                f"{easy.loc[RULE, 'False alarms']} false alarms. In this data planets have longer orbits than false positives, "
+                "so their dips fill a smaller part of the orbit. On ranking, the final model clearly beats the simple model "
+                f"(ROC-AUC gain {over.gain:.3f}, 95% interval {over.low:.3f} to {over.high:.3f}). A single dual-view CNN does not.")
     share = data()[1].label.mean()
     hit, slip = lcm.loc[FINAL, "Recall"], alarms[FINAL] / len(neg)
     st.markdown(f"Half of these test signals are planet candidates. In NASA's full labelled list only {share:.0%} are. At that "
@@ -682,8 +704,8 @@ def results():
                 f"flags would be planet candidates, not {lcm.loc[FINAL, 'Precision']:.0%}. This assumes the same kinds of "
                 "false positives.")
     st.markdown("BLS finds dips; it was not built to judge them. Kepler's own search had already found every signal "
-                "here, so this shows the CNN is useful as a **checking step after detection**, not as a replacement "
-                "for BLS.")
+                "here, so BLS signal strength is an easy measure to beat. The models are a **checking step after "
+                "detection**, not a replacement for BLS.")
 
     st.header("Models that read NASA's measurements", anchor=False)
     tab = pd.DataFrame(metrics["tabular"])[list(names)].rename(index={"MLP (deep)": "MLP (our deep model)"}, columns=names)
@@ -723,12 +745,14 @@ def method():
         st.header("How we kept the test fair", anchor=False)
         st.markdown("""
 - **Split by star.** Signals from one star never appear in both training and test data.
-- **Design and cut-offs chosen without the test stars.** They were scored only after the design was fixed.
+- **Design and cut-offs chosen without the test stars.** The same test stars were scored for each version of the
+  project, though, so they are not completely fresh.
 - **Fixed random seed**, so the results can be reproduced.
 """)
         st.header("What it can't do", anchor=False)
         st.markdown("""
 - The light-curve test set is small and half planets. Real planets are rarer, so expect lower precision in practice.
+- The models need to know the orbit, the time and the duration of the dip. NASA's search supplied these for our data.
 - A high score is a reason to look closer. Confirming a planet needs follow-up observations.
 """)
     st.header("The two original networks", anchor=False)

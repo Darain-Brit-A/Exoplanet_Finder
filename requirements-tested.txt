@@ -1,0 +1,16 @@
+# Exact versions this project was tested with (Python 3.14)
+numpy==2.5.2
+pandas==2.3.3
+scipy==1.18.0
+matplotlib==3.11.1
+seaborn==0.13.2
+scikit-learn==1.9.0
+xgboost==3.4.1
+tensorflow==2.22.0rc0
+astropy==8.0.3
+joblib==1.5.3
+nbformat==5.11.1
+jupyterlab==4.6.3
+streamlit==1.63.0
+plotly==7.0.0
+pytest==9.2.0

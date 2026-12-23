@@ -13,9 +13,9 @@
   <g id="planet" data-pptx-bounds="785 330 60 60">
     <circle cx="815" cy="360" r="30" fill="#0A1326" stroke="none" />
   </g>
-  <g id="takeaway" data-pptx-bounds="72 190 565.33 347.8" font-style="normal" text-anchor="start">
+  <g id="takeaway" data-pptx-bounds="72 190 565.33 383.8" font-style="normal" text-anchor="start">
     <text x="72" y="229.1" font-size="46" font-weight="bold" fill="#FFFFFF">The CNN makes the first<tspan x="72" dy="57.5">check. People make the</tspan><tspan x="72" dy="57.5">final one.</tspan></text>
-    <text x="72" y="404.6" font-size="24" font-weight="normal" fill="#B4C2D8">73% fewer false alarms than BLS, with 94 of 102<tspan x="72" dy="36">planet candidates still found.</tspan></text>
-    <text x="72" y="525.9" font-size="34" font-weight="bold" fill="#F7B52C">Questions?</text>
+    <text x="72" y="404.6" font-size="24" font-weight="normal" fill="#B4C2D8">94 of 102 planet candidates found, with 16 false<tspan x="72" dy="36">alarms. BLS signal strength gives 60, a simple</tspan><tspan x="72" dy="36">model 23.</tspan></text>
+    <text x="72" y="561.9" font-size="34" font-weight="bold" fill="#F7B52C">Questions?</text>
   </g>
 </svg>

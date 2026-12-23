@@ -1,0 +1,3 @@
+input,ROC_AUC,Precision,Recall,False alarms,Not scored
+"About 70 days, NASA's orbit",0.9385,0.8791,0.7843,11,0
+"About 70 days, our dip search",0.8018,0.7634,0.6961,22,0

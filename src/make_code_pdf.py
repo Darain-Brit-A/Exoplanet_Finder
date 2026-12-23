@@ -52,7 +52,7 @@ sections = [s for s in sections if any(k[0] == "code" for k in s["cells"])]
 app_src = open(os.path.join(ROOT, "app.py"), encoding="utf-8").read()
 n_lines = sum(len(k[2].splitlines()) for s in sections for k in s["cells"] if k[0] == "code")
 
-EXTRA = [("final_model.py", "Final model"), ("evidence.py", "Measurements for the final model"), ("find_dip.py", "Dip search")]
+EXTRA = [("final_model.py", "Final model"), ("evidence.py", "Measurements for the final model"), ("find_dip.py", "Dip search"), ("fair_checks.py", "Fair comparisons")]
 clean = lambda t: re.sub(r'^\d+(\.\d+)?\.?\s*', '', t)
 toc = "".join(f"<li>{html.escape(clean(s['title']))}</li>" for s in sections) + "<li>Appendix — Streamlit demo app (app.py)</li>" + "".join(f"<li>Appendix — {t} (src/{f})</li>" for f, t in EXTRA)
 body = []

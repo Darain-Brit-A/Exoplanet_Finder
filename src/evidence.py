@@ -1,4 +1,5 @@
-"""Extra evidence for the final model, all of it measured from the light curve itself.
+"""Extra evidence for the final model, measured from the light curve. The orbit, the time and the duration of the
+dip are given: by NASA's search for the project's data, by the user or our own search in the app.
 
 The dual-view CNN sees every dip scaled to the same depth, so it cannot know how deep the dip is, whether
 odd and even dips differ, or whether there is a second dip. Those are the classic signs of two stars

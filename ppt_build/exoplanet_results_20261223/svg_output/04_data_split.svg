@@ -19,7 +19,7 @@
     <rect x="1037.6" y="142" width="166.4" height="116" fill="#F7B52C" stroke="none" />
     <text x="1053.6" y="174.7" font-size="22" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Test</text>
     <text x="1053.6" y="203.1" font-size="22" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">1,480 stars</text>
-    <text x="1037.6" y="283.3" font-size="18" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">Used only for the<tspan x="1037.6" dy="27">final results</tspan></text>
+    <text x="1037.6" y="283.3" font-size="18" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">Never used to<tspan x="1037.6" dy="27">choose anything</tspan></text>
   </g>
   <g id="why" data-pptx-bounds="72 342 1055.85 88.2">
     <text x="72" y="359.85" font-size="21" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">We split by star, not by signal. One star can have several signals, and seeing it in both training and test<tspan x="72" dy="31.5">would make the results look better than they are. The bar shows the catalogue; the light curves are split the</tspan><tspan x="72" dy="31.5">same way.</tspan></text>

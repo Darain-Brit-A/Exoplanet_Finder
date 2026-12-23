@@ -1,0 +1,9 @@
+model,ROC_AUC,low,high,range
+"Slide-5 CNN, one training",0.9154,0.9121,0.9178,5 trainings
+"Dual-view CNN, one training",0.9374,0.9337,0.941,5 trainings
+"Five dual-view CNNs, averaged",0.9449,0.9315,0.9573,95% interval
+Trees on measurements,0.9521,0.9395,0.9634,95% interval
+Five CNNs + trees,0.9584,0.9468,0.969,95% interval
+gain: dual view over slide-5 (five each),0.0244,0.0134,0.0358,95% interval
+gain: adding trees to five CNNs,0.0135,0.0078,0.0194,95% interval
+gain: adding five CNNs to trees,0.0063,0.0012,0.0119,95% interval

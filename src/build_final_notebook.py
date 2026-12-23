@@ -899,7 +899,7 @@ save('14_cnn_architectures')
 
 # =====================================================================================
 md(r"""
-## 6. Test once: CNN vs the classical BLS baseline (slide 7)
+## 6. Test: CNN vs the classical BLS baseline (slide 7)
 
 * **BLS baseline:** signals are ranked by their Box-Least-Squares transit SNR, the classical measure of *how significant a box-shaped dip is*.
 * **Fair thresholds:** for each method, the decision threshold that maximises F1 on the **validation** stars is chosen. It is then applied unchanged to the **test** stars, which play no part in training or tuning.
@@ -1083,10 +1083,16 @@ md(r"""
 
 **Key insight:** BLS SNR only measures *how strong* a dip is. The CNN reads the folded light curve itself, so it can also use *what the dip looks like*. We did not test which visual features it relies on.
 
+**After this notebook: a tougher comparison** (`src/fair_checks.py`)
+* BLS signal strength is an easy opponent. **Duration ÷ orbit, one number and no training, already cuts false alarms from 60 to 28** (ROC-AUC 0.846), and logistic regression on 11 measurements reaches **23** (0.926). The dual-view CNN scores higher (0.952, 16 false alarms), but with 210 stars its lead over logistic regression is not certain.
+* A final model that adds boosted trees on those measurements reaches 0.964 with 18 false alarms, a clear gain in ROC-AUC over logistic regression (`src/final_model.py`, see the README).
+* Every CNN input is folded with the orbit, time and duration that NASA's search supplied, so the CNN does not work from raw light alone.
+* The same 210 test stars were also scored by the November version, where both CNNs had 14 false alarms. No choice was made on them, but one training run can differ from the next by that much.
+
 **Limitations and future work**
 * The CNN test set is small (210 stars) and balanced 50/50. Among real Kepler signals planets are rarer, so precision in practice would be lower than shown here.
 * Only 1,400 light curves with about 1 year each were used, to keep the project laptop-sized. Using all ~15k signals with the full 4-year Q1–Q17 data should improve the CNN further.
-* Possible additions: TESS light curves, odd/even-depth and centroid inputs, and a combined model that feeds the catalogue features into the CNN head.
+* Possible additions: TESS light curves, centroid inputs, and more light curves.
 * Scores are **screening probabilities, not confirmations**. Promising candidates still need follow-up observations.
 
 **Data sources:** NASA Exoplanet Archive (DR24 TCE table and `av_training_set` labels) · MAST Kepler light curves.

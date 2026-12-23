@@ -10,7 +10,7 @@
   </g>
   <g id="aim-alarms" data-pptx-bounds="71.5 269.65 1137 60.85">
     <text x="72" y="291.75" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Fewer false alarms than BLS</text>
-    <text x="580" y="290.625" font-size="23" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">Down from 60 to 16 with our dual-view CNN</text>
+    <text x="580" y="290.625" font-size="23" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">BLS 60, simple model 23, dual-view CNN 16</text>
     <line x1="72" y1="330" x2="1208" y2="330" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
   </g>
   <g id="aim-evidence" data-pptx-bounds="71.5 349.82 1137 76.68">

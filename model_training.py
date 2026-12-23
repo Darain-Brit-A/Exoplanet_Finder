@@ -104,14 +104,16 @@ for name, model in baselines.items():
 
 # ---------------- light-curve inputs for the CNNs ----------------
 lc_meta = pd.read_csv('data/lc_subset.csv')
+missing = [r for r in lc_meta.itertuples() if not os.path.exists(f'data/lightcurves/{r.kepid}_{r.tce_plnt_num}.npz')]
+if missing:                                     # a partial set would be split differently and mix test stars into training
+    raise SystemExit(f'{len(missing)} light curves are missing. Run: python src/fetch_lightcurves.py')
 rows, G, L = [], [], []
 for r in lc_meta.itertuples():
     p = f'data/lightcurves/{r.kepid}_{r.tce_plnt_num}.npz'
-    if os.path.exists(p):
-        z = np.load(p)
-        G.append(z['global_view'])              # whole orbit, 201 bins
-        L.append(z['local_view'])               # close-up of transit, 61 bins
-        rows.append(dict(kepid=r.kepid, label=r.label))
+    z = np.load(p)
+    G.append(z['global_view'])                  # whole orbit, 201 bins
+    L.append(z['local_view'])                   # close-up of transit, 61 bins
+    rows.append(dict(kepid=r.kepid, label=r.label))
 lc = pd.DataFrame(rows)
 G = np.stack(G)[..., None]                      # (N, 201, 1)
 L = np.stack(L)[..., None]                      # (N, 61, 1)

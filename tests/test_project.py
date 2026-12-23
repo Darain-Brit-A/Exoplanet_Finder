@@ -151,6 +151,32 @@ def test_a_second_dip_is_measured():
     assert x["second dip / main dip"] < .1
 
 
+def test_simple_baselines_match_the_published_table():
+    from fair_checks import simple_scores
+    want = pd.read_csv("screenshots/simple_baselines.csv", index_col=0)
+    y, scores = simple_scores()
+    for name, (s, cut) in scores.items():
+        assert ((s >= cut) & (y == 0)).sum() == want.loc[name, "False alarms"]
+        assert ((s >= cut) & (y == 1)).sum() == want.loc[name, "Found"]
+
+
+def test_app_warns_when_there_is_no_dip():
+    app = run_app("check")
+    app.segmented_control(key="how").set_value("A light curve file").run()
+    app.toggle[0].set_value(True).run()
+    app.number_input(key="p-eg").set_value(61.3).run()          # the wrong orbit
+    assert not app.exception, app.exception
+    assert any("no clear dip" in w.value for w in app.warning)
+
+
+def test_app_refuses_time_in_seconds():
+    t, f = star()
+    file = io.BytesIO(pd.DataFrame({"time": t * 86400, "flux": f}).to_csv(index=False).encode())
+    file.name = "seconds.csv"
+    with pytest.raises(ValueError, match="days"):
+        app_code()["read_light_curve"](file)
+
+
 def run_app(page):
     """Open one page. AppTest cannot follow st.navigation, so the page function is called directly."""
     from streamlit.testing.v1 import AppTest

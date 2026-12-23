@@ -18,7 +18,7 @@ This is a real signal. Each grey dot is one brightness reading and the blue line
 
 # 04_data_split
 
-We used two kinds of data. The first is the NASA catalogue: 15,737 signals with 21 measurements each, for our MLP. The second is 1,400 real light curves, half planet candidates and half false positives, for the CNNs. We split everything by star, 70 percent for training, 15 for validation and 15 for testing. If the same star were in both training and test, the model could recognise the star instead of the planet. We also chose every cut-off on the validation stars, so the test stars were only used for the final results.
+We used two kinds of data. The first is the NASA catalogue: 15,737 signals with 21 measurements each, for our MLP. The second is 1,400 real light curves, half planet candidates and half false positives, for the CNNs. We split everything by star, 70 percent for training, 15 for validation and 15 for testing. If the same star were in both training and test, the model could recognise the star instead of the planet. No design and no cut-off was chosen on the test stars. To be exact, they were scored for each version of our project, so they are not completely fresh.
 
 ---
 
@@ -36,25 +36,25 @@ In the proposal we planned a simple CNN that sees only the whole orbit. We built
 
 # 07_false_alarms
 
-This is our main result. BLS, or Box Least Squares, is the classical method we promised to compare against. On the same 210 test signals it raised 60 false alarms. Our proposed CNN raised 20, and the dual-view CNN raised 16. That is 73 percent fewer. We should be fair to BLS: it found 96 of the 102 planet candidates and our CNN found 94. But BLS gets there by flagging far more signals.
+BLS, or Box Least Squares, is the classical method we promised to compare against. We use its signal strength at the known orbit. It raised 60 false alarms on the 210 test signals, and our dual-view CNN raised 16. But BLS is easy to beat here. It only says how strong a dip is, and Kepler had already found every one of these dips. So we also tested a simple model: logistic regression on 11 measurements of the dip. It raised 23 false alarms and found 96 of the 102 planet candidates. Our dual-view CNN found 94. So the fair comparison is 23 against 16, and with only 210 stars that difference could still be luck.
 
 ---
 
 # 08_ranking
 
-ROC-AUC measures how well a method ranks planets above false positives. 0.5 is guessing and 1 is perfect. The dual-view CNN reaches 0.952, against 0.883 for the proposed CNN and 0.671 for BLS. The lines are 95 percent intervals, from resampling the test stars 2,000 times. The gain from the second view is between 0.03 and 0.11, so it is unlikely to be chance. In the table, BLS has the best recall but by far the lowest precision.
+ROC-AUC measures how well a method ranks planets above false positives. 0.5 is guessing and 1 is perfect. The dual-view CNN reaches 0.952. The simple model reaches 0.926, so the CNN's lead is not certain with 210 stars. One number, the duration of the dip divided by the orbit, already reaches 0.846 without any training. That is because the planets here have longer orbits, about 10 days against 1 or 2 for the false positives, so their dips fill a smaller part of the orbit. The CNN from our proposal reaches 0.883, which is not clearly better than that one number. The second view is what helps. We trained both CNNs five times on the other stars, and the dual view was better by about 0.02. The lines show the uncertainty from the choice of test stars only.
 
 ---
 
 # 09_catalogue
 
-We also trained an MLP on NASA's ready-made measurements and compared it with classical models. Here deep learning does not win. The MLP and XGBoost both reach a ROC-AUC of 0.973. The MLP finds the most planets, with a recall of 0.96, but XGBoost and random forest are more precise. The difference is that these measurements have to be worked out first. The CNN learns from the light curve itself.
+We also trained an MLP on NASA's ready-made measurements and compared it with classical models. Here deep learning does not win. The MLP and XGBoost both reach a ROC-AUC of 0.973. The MLP finds the most planets, with a recall of 0.96, but XGBoost and random forest are more precise. The CNN learns from the light curve, but it still needs three of these measurements: the orbit, the time and the duration of the dip. NASA's search supplied them.
 
 ---
 
 # 10_final_model
 
-We then asked what the CNN cannot see. Every dip is scaled to the same depth, so it does not know how deep the dip really is, or whether there is a second dip, which is a sign of two eclipsing stars. We measured these from the light curve and gave them to boosted trees. The final model averages the two scores. On 1,190 stars, each scored by a version that had not seen it, ROC-AUC rises from 0.935 for the CNN alone to 0.957. To be honest, the trees alone already reach 0.952, so most of the gain comes from the measurements. On the 210 test stars it reaches 0.964, with 95 of 102 planets found and 18 false alarms. That gain is too small to be sure of with so few stars.
+We then asked what the CNN cannot see. Every dip is scaled to the same depth, so it does not know how deep the dip really is. We gave depth, orbit, a possible second dip and other measurements to boosted trees. The final model averages the trees and five CNNs. On 1,190 stars, each scored by a version that had not seen it, five CNNs reach 0.945, the trees 0.952 and both together 0.958. Both gains are small but clear in that test. On the 210 test stars the final model reaches 0.964 and finds 95 planets, but with 18 false alarms, two more than the single CNN. With so few stars we can't tell which of those two is better. But the final model clearly beats the simple model, 0.964 against 0.926, and the single CNN does not. The web app uses the final model.
 
 ---
 
@@ -72,10 +72,10 @@ We built a web app so that anyone can try this. You can upload a light curve or 
 
 # 13_goals
 
-In the proposal we promised three things. The first was a ranked list of candidates, and we ranked all 210 test signals. The second was fewer false alarms than the baseline, and they went from 60 to 16. The third was evidence a person can check, and the web app shows it. Two things changed. We used only Kepler data, not TESS. And we added the close-up view, the MLP and the final model.
+In the proposal we promised three things. The first was a ranked list of candidates, and we ranked all 210 test signals. The second was fewer false alarms than the BLS baseline: 60 for BLS and 16 for our CNN. A simple model reaches 23, so part of that gain is easy to get. The third was evidence a person can check, and the web app shows it. Two things changed. We used only Kepler data, not TESS. And we added the close-up view, the MLP and the final model.
 
 ---
 
 # 14_closing
 
-To sum up, our CNN raises 73 percent fewer false alarms than the classical method and still finds 94 of 102 planet candidates. It makes the first check, and people make the final one. Thank you. We are happy to take your questions.
+To sum up, our dual-view CNN finds 94 of the 102 planet candidates with 16 false alarms. BLS signal strength gives 60, and a simple model gives 23. The CNN makes the first check, and people make the final one. Thank you. We are happy to take your questions.

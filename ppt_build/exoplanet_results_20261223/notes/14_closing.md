@@ -1,1 +1,1 @@
-To sum up, our CNN raises 73 percent fewer false alarms than the classical method and still finds 94 of 102 planet candidates. It makes the first check, and people make the final one. Thank you. We are happy to take your questions.
+To sum up, our dual-view CNN finds 94 of the 102 planet candidates with 16 false alarms. BLS signal strength gives 60, and a simple model gives 23. The CNN makes the first check, and people make the final one. Thank you. We are happy to take your questions.

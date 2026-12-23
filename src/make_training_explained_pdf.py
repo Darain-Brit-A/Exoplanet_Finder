@@ -148,7 +148,7 @@ S.append(slide("STEP 01 · LABELS", "Joining features with NASA's labels", f"""
 S.append(slide("STEP 02 · SPLIT", "Train / validation / test, split by star", f"""
 <div class="two">{code(*R["split"])}
 <div class="exp">
-<div class="bar"><div style="width:70%" class="b1">TRAIN 70%<span>learn weights</span></div><div style="width:15%" class="b2">VAL 15%<span>tune</span></div><div style="width:15%" class="b3">TEST 15%<span>score once</span></div></div>
+<div class="bar"><div style="width:70%" class="b1">TRAIN 70%<span>learn weights</span></div><div style="width:15%" class="b2">VAL 15%<span>tune</span></div><div style="width:15%" class="b3">TEST 15%<span>score only</span></div></div>
 <p><b>Two-stage split:</b> first 70 % of <i>stars</i> go to training and 30 % are held back (line {L("gss1 =")}). The held-back part is then halved into validation and test (line {L("gss2 =")}).</p>
 <div class="note"><b>Why group by star?</b> One star can have several signals. If the same star were in both training and test, the model could memorise the star instead of learning what planets look like, and the test score would be inflated. <code>groups=frame.kepid</code> keeps every star in exactly one set.</div>
 <p class="small">The same function is reused for the light-curve data (line {L("lc_tr, lc_va")}).</p>

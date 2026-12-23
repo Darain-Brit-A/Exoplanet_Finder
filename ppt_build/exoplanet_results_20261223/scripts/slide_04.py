@@ -7,7 +7,7 @@ def build():
     for key, n, share, fill, ink, name, use in (
             ("train", "6,905", .70, BLUE, WHITE, "Training", "The models learn from these"),
             ("val", "1,480", .15, SKY, INK, "Validation", "Choose the cut-offs"),
-            ("test", "1,480", .15, GOLD, INK, "Test", "Used only for the final results")):
+            ("test", "1,480", .15, GOLD, INK, "Test", "Never used to choose anything")):
         w = W * share
         with s.group("split-" + key) as g:
             g.rect(x, 142, w - 4, 116, fill=fill)

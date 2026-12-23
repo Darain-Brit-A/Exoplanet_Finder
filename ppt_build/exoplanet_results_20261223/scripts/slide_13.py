@@ -4,7 +4,7 @@ def build():
     with s.group("title") as g:
         g.text(L, 52, W, "We delivered the three things we proposed", size=TITLE, color=INK, weight="bold")
     rows = [("ranked", "A ranked candidate list", "All 210 test signals, ordered by planet score"),
-            ("alarms", "Fewer false alarms than BLS", "Down from 60 to 16 with our dual-view CNN"),
+            ("alarms", "Fewer false alarms than BLS", "BLS 60, simple model 23, dual-view CNN 16"),
             ("evidence", "Evidence a person can check", "The web app shows the dip, the light curve and the reasons for the score")]
     y = 138
     for k, a, b in rows:
