@@ -3,3 +3,5 @@ BLS SNR (baseline),0.5864,0.7463
 CNN – slide 5,0.8337,0.9287
 CNN – dual view,0.9206,0.9776
 dual view minus slide 5,0.0345,0.1064
+Final model,0.9414,0.9816
+final minus dual view,-0.0063,0.033

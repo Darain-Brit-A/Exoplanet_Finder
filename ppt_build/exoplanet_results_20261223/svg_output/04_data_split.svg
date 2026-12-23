@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 777.37 45.6">
+    <text x="72" y="84.3" font-size="38" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">The test stars were never seen in training</text>
+  </g>
+  <g id="split-train" data-pptx-bounds="72 142 791.2 147.6">
+    <rect x="72" y="142" width="791.2" height="116" fill="#1B64BE" stroke="none" />
+    <text x="88" y="174.7" font-size="22" text-anchor="start" font-weight="bold" font-style="normal" fill="#FFFFFF">Training</text>
+    <text x="88" y="203.1" font-size="22" text-anchor="start" font-weight="normal" font-style="normal" fill="#FFFFFF">6,905 stars</text>
+    <text x="72" y="283.3" font-size="18" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">The models learn from these</text>
+  </g>
+  <g id="split-val" data-pptx-bounds="867.2 142 166.4 174.6">
+    <rect x="867.2" y="142" width="166.4" height="116" fill="#8FB8EA" stroke="none" />
+    <text x="883.2" y="174.7" font-size="22" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Validation</text>
+    <text x="883.2" y="203.1" font-size="22" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">1,480 stars</text>
+    <text x="867.2" y="283.3" font-size="18" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">Choose the<tspan x="867.2" dy="27">cut-offs</tspan></text>
+  </g>
+  <g id="split-test" data-pptx-bounds="1037.6 142 166.4 174.6">
+    <rect x="1037.6" y="142" width="166.4" height="116" fill="#F7B52C" stroke="none" />
+    <text x="1053.6" y="174.7" font-size="22" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Test</text>
+    <text x="1053.6" y="203.1" font-size="22" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">1,480 stars</text>
+    <text x="1037.6" y="283.3" font-size="18" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">Used only for the<tspan x="1037.6" dy="27">final results</tspan></text>
+  </g>
+  <g id="why" data-pptx-bounds="72 342 1055.85 88.2">
+    <text x="72" y="359.85" font-size="21" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">We split by star, not by signal. One star can have several signals, and seeing it in both training and test<tspan x="72" dy="31.5">would make the results look better than they are. The bar shows the catalogue; the light curves are split the</tspan><tspan x="72" dy="31.5">same way.</tspan></text>
+  </g>
+  <line x1="72" y1="474" x2="1208" y2="474" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" id="rule-1" data-pptx-role="decoration" />
+  <g id="data-catalogue" data-pptx-bounds="72 498 487.58 99.2" font-style="normal" text-anchor="start">
+    <text x="72" y="526.9" font-size="34" font-weight="bold" fill="#17202E">15,737 signals</text>
+    <text x="72" y="560.65" font-size="21" font-weight="normal" fill="#17202E">21 measurements each, such as period and depth</text>
+    <text x="72" y="589.85" font-size="21" font-weight="normal" fill="#55627A">Used by the MLP</text>
+  </g>
+  <g id="data-curves" data-pptx-bounds="660 498 511.08 99.2" font-style="normal" text-anchor="start">
+    <text x="660" y="526.9" font-size="34" font-weight="bold" fill="#17202E">1,400 light curves</text>
+    <text x="660" y="560.65" font-size="21" font-weight="normal" fill="#17202E">Half planet candidates, about a year of data per star</text>
+    <text x="660" y="589.85" font-size="21" font-weight="normal" fill="#55627A">Used by the CNNs</text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">4</text>
+  </g>
+</svg>

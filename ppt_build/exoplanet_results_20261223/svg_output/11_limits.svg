@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 780.59 45.6">
+    <text x="72" y="84.3" font-size="38" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">What the dual-view CNN still gets wrong</text>
+  </g>
+  <g id="planets" data-pptx-bounds="72 134 615 162">
+    <text x="72" y="154.4" font-size="24" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">102 planet candidates</text>
+    <text x="72" y="179.8" font-size="20" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E"><tspan x="72" dy="0"><tspan fill="#1B64BE">94 found, </tspan><tspan fill="#C2410C" font-weight="bold">8 missed</tspan></tspan></text>
+    <circle cx="81" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="104" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="127" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="150" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="173" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="196" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="219" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="242" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="265" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="288" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="311" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="334" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="357" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="380" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="403" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="426" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="449" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="472" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="495" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="518" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="541" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="564" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="587" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="610" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="633" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="656" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="679" cy="219" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="81" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="104" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="127" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="150" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="173" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="196" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="219" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="242" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="265" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="288" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="311" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="334" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="357" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="380" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="403" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="426" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="449" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="472" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="495" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="518" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="541" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="564" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="587" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="610" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="633" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="656" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="679" cy="242" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="81" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="104" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="127" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="150" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="173" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="196" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="219" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="242" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="265" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="288" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="311" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="334" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="357" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="380" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="403" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="426" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="449" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="472" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="495" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="518" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="541" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="564" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="587" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="610" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="633" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="656" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="679" cy="265" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="81" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="104" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="127" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="150" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="173" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="196" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="219" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="242" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="265" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="288" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="311" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="334" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="357" cy="288" r="8" fill="#1B64BE" stroke="none" />
+    <circle cx="380" cy="288" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="403" cy="288" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="426" cy="288" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="449" cy="288" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="472" cy="288" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="495" cy="288" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="518" cy="288" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="541" cy="288" r="8" fill="#C2410C" stroke="none" />
+  </g>
+  <g id="false-positives" data-pptx-bounds="72 352 615 162">
+    <text x="72" y="372.4" font-size="24" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">108 false positives</text>
+    <text x="72" y="397.8" font-size="20" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E"><tspan x="72" dy="0"><tspan fill="#55627A">92 rejected, </tspan><tspan fill="#C2410C" font-weight="bold">16 wrongly flagged</tspan></tspan></text>
+    <circle cx="81" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="104" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="127" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="150" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="173" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="196" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="219" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="242" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="265" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="288" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="311" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="334" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="357" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="380" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="403" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="426" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="449" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="472" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="495" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="518" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="541" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="564" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="587" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="610" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="633" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="656" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="679" cy="437" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="81" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="104" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="127" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="150" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="173" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="196" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="219" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="242" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="265" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="288" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="311" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="334" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="357" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="380" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="403" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="426" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="449" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="472" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="495" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="518" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="541" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="564" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="587" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="610" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="633" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="656" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="679" cy="460" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="81" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="104" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="127" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="150" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="173" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="196" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="219" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="242" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="265" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="288" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="311" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="334" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="357" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="380" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="403" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="426" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="449" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="472" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="495" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="518" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="541" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="564" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="587" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="610" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="633" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="656" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="679" cy="483" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="81" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="104" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="127" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="150" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="173" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="196" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="219" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="242" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="265" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="288" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="311" cy="506" r="8" fill="#B9C5D6" stroke="none" />
+    <circle cx="334" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="357" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="380" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="403" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="426" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="449" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="472" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="495" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="518" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="541" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="564" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="587" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="610" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="633" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="656" cy="506" r="8" fill="#C2410C" stroke="none" />
+    <circle cx="679" cy="506" r="8" fill="#C2410C" stroke="none" />
+  </g>
+  <g id="cause" data-pptx-bounds="72 562 545.42 24">
+    <text x="72" y="579" font-size="20" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">15 of the 16 are eclipsing stars or similar, so the dip is real.</text>
+  </g>
+  <g id="limit-rare" data-pptx-bounds="780 134 426.79 116.8" font-style="normal" text-anchor="start">
+    <text x="780" y="154.4" font-size="24" font-weight="bold" fill="#17202E">Planets are rarer in practice</text>
+    <text x="780" y="183.8" font-size="20" font-weight="normal" fill="#55627A">Half of our test signals are planet candidates.<tspan x="780" dy="30">In the full catalogue it is 23%, so expect lower</tspan><tspan x="780" dy="30">precision.</tspan></text>
+  </g>
+  <g id="limit-small" data-pptx-bounds="780 280.8 412.01 86.8" font-style="normal" text-anchor="start">
+    <text x="780" y="301.2" font-size="24" font-weight="bold" fill="#17202E">The test set is small</text>
+    <text x="780" y="330.6" font-size="20" font-weight="normal" fill="#55627A">With 210 signals, a few different stars would<tspan x="780" dy="30">shift the numbers.</tspan></text>
+  </g>
+  <g id="limit-confirm" data-pptx-bounds="780 397.6 367.14 86.8" font-style="normal" text-anchor="start">
+    <text x="780" y="418" font-size="24" font-weight="bold" fill="#17202E">A score is not a discovery</text>
+    <text x="780" y="447.4" font-size="20" font-weight="normal" fill="#55627A">It says what to check first. Confirming a<tspan x="780" dy="30">planet needs more observations.</tspan></text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">11</text>
+  </g>
+</svg>

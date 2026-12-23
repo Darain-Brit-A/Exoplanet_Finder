@@ -21,13 +21,15 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from data_utils import FEATURES, load_labelled, prep_X
+from evidence import evidence as measure
 from fetch_lightcurves import make_views
+from find_dip import find_dip
 
 INK, MUTED, GRID = "#17202e", "#5a6678", "#e4e9f0"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"       # checked for colour-blind readers
-DUAL, SLIDE5, BLS = "CNN – dual view", "CNN – slide 5", "BLS SNR (baseline)"
-COLOUR = {DUAL: BLUE, SLIDE5: ORANGE, BLS: AQUA}
-NAME = {DUAL: "Dual-view CNN", SLIDE5: "Slide-5 CNN", BLS: "BLS baseline"}
+FINAL, DUAL, SLIDE5, BLS = "Final model", "CNN – dual view", "CNN – slide 5", "BLS SNR (baseline)"
+COLOUR = {FINAL: "#7a3fc4", DUAL: BLUE, SLIDE5: ORANGE, BLS: AQUA}
+NAME = {FINAL: "Final model", DUAL: "Dual-view CNN", SLIDE5: "Slide-5 CNN", BLS: "BLS baseline"}
 MEANING = {"PC": "planet candidate", "AFP": "astrophysical false positive", "NTP": "noise, not a transit"}
 SPLITS = {"Test stars": "test", "Validation stars": "val", "Training stars": "train"}
 
@@ -77,10 +79,33 @@ st.logo("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 32" width="1
 @st.cache_resource(show_spinner="Loading the trained models. The first start can take up to a minute…")
 def models():
     from tensorflow import keras
-    return (keras.models.load_model("models/cnn_dual_view.keras"),
-            keras.models.load_model("models/cnn_slide5.keras"),
-            keras.models.load_model("models/tce_mlp.keras"),
-            joblib.load("models/tce_preprocessor.joblib"))
+    from xgboost import Booster
+    trees = Booster()
+    trees.load_model("models/final_trees.json")
+    cnn = keras.models.load_model("models/final_cnn.keras")
+    return dict(dual=keras.models.load_model("models/cnn_dual_view.keras"),
+                slide5=keras.models.load_model("models/cnn_slide5.keras"),
+                mlp=keras.models.load_model("models/tce_mlp.keras"),
+                prep=joblib.load("models/tce_preprocessor.joblib"),
+                trees=trees, cnn=keras.Model(cnn.inputs, cnn.layers[-1].input))     # raw output, before the 0-1 squash
+
+
+def cnn_raw(g, l):
+    """Raw output of the final model's CNN: above 0 speaks for a planet, below 0 against one."""
+    return np.concatenate([models()["cnn"]([g[i:i + 256], l[i:i + 256]], training=False).numpy()[:, 0]
+                           for i in range(0, len(g), 256)])
+
+
+def tree_parts(x):
+    """How much each measurement adds to the raw output of the trees. The last column is their starting point."""
+    from xgboost import DMatrix
+    return models()["trees"].predict(DMatrix(x), pred_contribs=True)
+
+
+def final_score(g, l, x):
+    """The final model: average of the CNN's and the trees' raw outputs, squashed to 0-1."""
+    raw = (cnn_raw(g, l) + tree_parts(x).sum(1)) / 2
+    return 1 / (1 + np.exp(-raw))
 
 
 @st.cache_data(show_spinner="Reading the Kepler catalogue…")
@@ -96,26 +121,45 @@ def data():
 
 
 def load_lc(kepid, n):
-    return np.load(f"data/lightcurves/{kepid}_{n}.npz")
+    with np.load(f"data/lightcurves/{kepid}_{n}.npz") as z:      # read it all, then close the file
+        return {k: z[k] for k in z.files}
 
 
 @st.cache_data(show_spinner="Scoring the light curves…")
 def scored(split):
-    """Every signal of one split, scored by both CNNs and ranked by the dual-view score."""
+    """Every signal of one split, scored by every model and ranked by the final model."""
     lc, _, metrics = data()
     d = lc[lc.split == split].copy()
     if d.empty:
         return d
-    curves = [load_lc(k, n) for k, n in zip(d.kepid, d.tce_plnt_num)]
-    g = np.stack([z["global_view"] for z in curves])[..., None]
-    l = np.stack([z["local_view"] for z in curves])[..., None]
-    dual, slide5, _, _ = models()
-    d[DUAL], d[SLIDE5], d[BLS] = dual.predict([g, l], verbose=0)[:, 0], slide5.predict(g, verbose=0)[:, 0], d.bls_snr
-    d["flagged"] = d[DUAL] >= metrics["lightcurve"]["threshold"][DUAL]
+    with np.load("data/final_model_inputs.npz") as z:            # one row per signal, prepared from the light curves
+        row = pd.Series(range(len(z["kepid"])), index=z["kepid"])[d.kepid].to_numpy()
+        g, l, x = z["g"][row], z["l"][row], z["x"][row]
+    m = models()
+    d[FINAL], d[BLS] = final_score(g, l, x), d.bls_snr
+    d[DUAL] = m["dual"].predict([g[..., None], l[..., None]], verbose=0)[:, 0]
+    d[SLIDE5] = m["slide5"].predict(g[..., None], verbose=0)[:, 0]
+    d["flagged"] = d[FINAL] >= metrics["lightcurve"]["threshold"][FINAL]
     d["correct"] = d.flagged == (d.label == 1)
-    d = d.sort_values(DUAL, ascending=False).reset_index(drop=True)
+    d = d.sort_values(FINAL, ascending=False).reset_index(drop=True)
     d.insert(0, "rank", d.index + 1)
     return d
+
+
+def what_mattered(g, l, width=5):
+    """Hide a few neighbouring bins at a time and see how far the final model's CNN moves.
+
+    Returns one value per bin for each view: above 0 the bin speaks for a planet, below 0 against one.
+    """
+    G, L = np.repeat(g[None], len(g) + len(l) + 1, 0), np.repeat(l[None], len(g) + len(l) + 1, 0)
+    half = width // 2
+    for i in range(len(g)):
+        G[i, max(0, i - half):i + half + 1] = 0             # 0 is the star's normal brightness
+    for i in range(len(l)):
+        L[len(g) + i, max(0, i - half):i + half + 1] = 0
+    out = cnn_raw(G, L)
+    change = out[-1] - out[:-1]
+    return change[:len(g)], change[len(g):]
 
 
 # ------------------------------------------------------------------ the transit scene
@@ -226,9 +270,34 @@ def series_chart(z, r):
     return style(fig, 260, "Time (days, Kepler calendar)", "Brightness change (ppm)")
 
 
-def view_chart(values, what):
-    fig = go.Figure(go.Scatter(y=values, mode="lines", line=dict(color=BLUE, width=2), showlegend=False,
-                               hovertemplate="Bin %{x}<br>%{y:.2f}<extra></extra>"))
+GROUPS = {"Orbit and dip duration": [3, 4, 5], "Depth and strength of the dip": [0, 1], "Check for a second dip": [6, 7],
+          "Odd dips against even dips": [2], "Steepness of the dip": [9, 10], "Noise in the recording": [8]}
+
+
+def reasons_chart(cnn, parts):
+    """What each kind of evidence added to the final raw score."""
+    push = {"Shape of the curve (CNN)": cnn / 2, **{k: parts[i].sum() / 2 for k, i in GROUPS.items()}}
+    push = dict(sorted(push.items(), key=lambda kv: abs(kv[1])))
+    v = np.array(list(push.values()))
+    fig = go.Figure(go.Bar(x=v, y=list(push), orientation="h", width=.6, text=[f"{a:+.1f}" for a in v],
+                           textposition="outside", cliponaxis=False, marker=dict(color=np.where(v >= 0, BLUE, ORANGE), cornerradius=4),
+                           hovertemplate="%{y}: %{x:+.2f}<extra></extra>"))
+    reach = max(np.abs(v).max() * 1.25, .5)
+    fig.update_xaxes(range=[-reach, reach], zeroline=True)
+    style(fig, 300, "Against a planet  ◂    ▸  For a planet").update_yaxes(showgrid=False)
+    fig.add_vline(x=0, line=dict(color=MUTED, width=1))
+    return fig
+
+
+def view_chart(values, effect, biggest, what):
+    """One CNN input, with each point coloured by how it moved the answer."""
+    push = np.clip(effect / biggest, -1, 1)
+    word = np.where(push > .1, "speaks for a planet", np.where(push < -.1, "speaks against a planet", "little effect"))
+    fig = go.Figure(go.Scatter(
+        y=values, mode="lines+markers", line=dict(color="#c3ccd8", width=1.5), showlegend=False, customdata=word,
+        marker=dict(size=5 + 6 * np.abs(push), color=push, cmin=-1, cmax=1,
+                    colorscale=[[0, ORANGE], [.5, "#c3ccd8"], [1, BLUE]]),
+        hovertemplate="Bin %{x}: %{customdata}<br>Brightness %{y:.2f}<extra></extra>"))
     return style(fig, 240, what, "Scaled brightness")
 
 
@@ -236,7 +305,7 @@ def view_chart(values, what):
 def candidates():
     metrics = data()[2]
     st.title("Which of these signals look like planets?")
-    st.markdown("Each row is a repeating dip in a star's brightness, ranked by our CNN. Pick one to see the evidence. "
+    st.markdown("Each row is a repeating dip in a star's brightness, ranked by our final model. Pick one to see the evidence. "
                 "A score helps decide what to check first; it does **not** confirm a planet.")
 
     a, b, c = st.columns([2, 4, 2], vertical_alignment="bottom")
@@ -249,8 +318,8 @@ def candidates():
         st.warning("No light curves for these stars are on this computer. "
                    "Run `python src/fetch_lightcurves.py` to download them.")
         return
-    if split == "train":
-        st.info("The CNN learned from these stars, so its scores here look better than they really are.",
+    if split != "test":
+        st.info("The models learned from these stars, so its scores here look better than they really are.",
                 icon=":material/info:")
     if not hide:
         d = {"All": d, "Flagged as planets": d[d.flagged], "False alarms": d[d.flagged & (d.label == 0)],
@@ -261,7 +330,7 @@ def candidates():
 
     left, right = st.columns([5, 8], gap="large")
     with left.container(key="list"):
-        table = pd.DataFrame({"Rank": d["rank"], "Star": d.kepid.astype(str), "Score": d[DUAL]})
+        table = pd.DataFrame({"Rank": d["rank"], "Star": d.kepid.astype(str), "Score": d[FINAL]})
         if not hide:
             table["NASA label"] = d.av
         event = st.dataframe(
@@ -283,17 +352,17 @@ def candidates():
 def evidence(r, hide, limits):
     z = load_lc(r.kepid, r.tce_plnt_num)
     lines = [] if hide else [f"NASA: {MEANING[r.av]}. " + ("The model agrees." if r.correct else "The model is wrong here.")]
-    scene(f"KIC {r.kepid}, signal {r.tce_plnt_num}", r[DUAL], limits[DUAL],
+    scene(f"KIC {r.kepid}, signal {r.tce_plnt_num}", r[FINAL], limits[FINAL],
           [("One orbit", f"{r.period:.2f} days"), ("Dip lasts", f"{r.duration:.1f} hours"),
            ("Star dims by", f"{r.depth / 1e4:.3f}%"),
            ("Size if a planet", f"{r.tce_prad:,.1f} × Earth" if known(r.tce_prad) else "unknown")],
           sky(r.depth, r.tce_prad, r.tce_sradius, r.tce_impact, r.tce_steff), lines, r.tce_steff)
     charts(z, r)
-    methods({m: r[m] for m in (DUAL, SLIDE5, BLS)}, limits)
+    methods({m: r[m] for m in (FINAL, DUAL, SLIDE5, BLS)}, limits)
 
 
 def charts(z, r):
-    fold, time, views = st.tabs(["Folded dip", "Light curve", "What the CNN sees"])
+    fold, time, views = st.tabs(["Folded dip", "Light curve", "Why this score"])
     with fold:
         show(folded_chart(z, r), "fold")
         st.caption("Every orbit laid on top of the others. A planet usually gives a flat-bottomed dip; "
@@ -302,9 +371,17 @@ def charts(z, r):
         show(series_chart(z, r), "time")
         st.caption("Part of the cleaned recording. Blue lines mark when each dip is expected.")
     with views:
-        show(view_chart(z["global_view"], "Whole orbit (201 bins)"), "global")
-        show(view_chart(z["local_view"], "Close-up of the dip (61 bins)"), "local")
-        st.caption("The dual-view CNN reads both curves. The slide-5 CNN reads only the first.")
+        whole, close = what_mattered(z["global_view"], z["local_view"])
+        biggest = max(np.abs(whole).max(), np.abs(close).max(), 1e-6)
+        st.markdown("The final model adds up what the CNN and the measurements say. **Blue** speaks for a planet, "
+                    "**orange** against one.")
+        show(reasons_chart(cnn_raw(z["global_view"][None], z["local_view"][None])[0],
+                           tree_parts(measure(z, r.period, r.duration / 24)[1][None])[0]), "reasons")
+        st.markdown("**What the CNN looked at.** Bigger points mattered more.")
+        show(view_chart(z["global_view"], whole, biggest, "Whole orbit (201 bins)"), "global")
+        show(view_chart(z["local_view"], close, biggest, "Close-up of the dip (61 bins)"), "local")
+        st.caption("Measured by hiding five neighbouring points at a time and scoring the signal again. This shows what "
+                   "the CNN used, not why the star dimmed.")
 
 
 def methods(score, limits):
@@ -312,9 +389,9 @@ def methods(score, limits):
     st.dataframe(pd.DataFrame([{"Method": NAME[m], "Score": f"{score[m]:.3f}" if m != BLS else f"{score[m]:.1f}",
                                 "Needed to flag": f"{limits[m]:.3f}" if m != BLS else f"{limits[m]:.1f}",
                                 "Decision": "Looks like a planet" if score[m] >= limits[m] else "Likely a false alarm"}
-                               for m in (DUAL, SLIDE5, BLS)]), hide_index=True)
-    st.caption("CNN scores run from 0 to 1. The BLS score is a signal-to-noise ratio. "
-               "The cut-offs were chosen on the validation stars.")
+                               for m in (FINAL, DUAL, SLIDE5, BLS)]), hide_index=True)
+    st.caption("The final model and the CNNs score from 0 to 1. The BLS score is a signal-to-noise ratio. "
+               "No cut-off was chosen on test stars.")
 
 
 # ------------------------------------------------------------------ page 2: check your data
@@ -329,7 +406,7 @@ NEEDED = ["tce_period", "tce_depth", "tce_duration"]
 
 
 def mlp_score(row):
-    _, _, mlp, prep = models()
+    mlp, prep = models()["mlp"], models()["prep"]
     # apply the saved training medians / means / scales directly: this is what the scikit-learn objects
     # do, but it also works when Colab and this computer have different scikit-learn versions
     X = prep_X(row)
@@ -442,43 +519,75 @@ def read_light_curve(file):
     return t, f
 
 
+CLEAR = 20       # from this signal-to-noise ratio the search was usually right on the training and validation stars
+
+
+def open_light_curve(file):
+    """(time, brightness, None) or (None, None, what went wrong)."""
+    try:
+        return *read_light_curve(file), None
+    except ValueError as e:
+        return None, None, str(e)
+    except Exception:
+        return None, None, "This file could not be read. Save it as a CSV with two columns, time and flux."
+
+
+def search_dip(t, f, keys):
+    """Fill the three boxes with the strongest repeating dip."""
+    with st.spinner("Searching for a repeating dip…"):
+        try:
+            period, middle, duration, snr = find_dip(t, f)
+        except ValueError as e:
+            st.warning(str(e), icon=":material/search_off:")
+            return
+    for key, value in zip(keys, (round(period, 5), round(middle, 4), round(duration * 24, 2))):
+        st.session_state[key] = value
+    if snr >= CLEAR:
+        st.success(f"Found a clear dip every {period:.2f} days and filled in the boxes. Check it under Folded dip.",
+                   icon=":material/check:")
+    else:
+        st.warning(f"The strongest repeating dip comes every {period:.2f} days, but it is weak and may be wrong. "
+                   "Check it under Folded dip before you trust the score.", icon=":material/warning:")
+
+
 def check_file():
     left, right = st.columns([5, 8], gap="large")
     with left:
-        file = st.file_uploader("Light curve", type=["csv", "txt", "tsv", "fits"],
+        file = st.file_uploader("Light curve", type=["csv", "txt", "tsv", "fits", "fit"],
                                 help="A table with a time column (days) and a flux column, or a Kepler FITS file.")
         sample = st.toggle("Use the example file", disabled=file is not None, help="A real Kepler star from our test set, KIC 9651234.")
         with open("data/example_light_curve.csv", "rb") as f:
             st.download_button("Download the example", f.read(), "example_light_curve.csv", "text/csv",
                                icon=":material/download:")
         sample = sample and file is None          # an uploaded file always wins
-        eg = EXAMPLE if sample else {}
-        k = "eg" if sample else "own"
-        period = st.number_input("Orbit (days) *", min_value=0.0, value=eg.get("period"), format="%.5f", key=f"p-{k}")
-        t0 = st.number_input("Middle of any one dip (days) *", value=eg.get("t0"), format="%.4f", key=f"t-{k}",
+        t = f_ = problem = None
+        if sample:
+            with open("data/example_light_curve.csv", "rb") as f:
+                t, f_, problem = open_light_curve(f)
+        elif file:
+            t, f_, problem = open_light_curve(file)
+        keys = [f"{x}-{'eg' if sample else file.file_id if file else 'own'}" for x in "ptd"]
+        for key, name in zip(keys, ("period", "t0", "duration")):
+            st.session_state.setdefault(key, EXAMPLE[name] if sample else None)
+        if st.button("Find the dip for me", disabled=t is None, icon=":material/search:"):
+            search_dip(t, f_, keys)
+        period = st.number_input("Orbit (days) *", min_value=0.0, value=None, format="%.5f", key=keys[0])
+        t0 = st.number_input("Middle of any one dip (days) *", value=None, format="%.4f", key=keys[1],
                              help="On the same clock as the file's time column.")
-        dur = st.number_input("Dip duration (hours) *", min_value=0.0, value=eg.get("duration"), format="%.2f", key=f"d-{k}")
-        st.caption("Press Enter after typing a value. The file stays on this computer.")
+        dur = st.number_input("Dip duration (hours) *", min_value=0.0, value=None, format="%.2f", key=keys[2])
+        st.caption("Don't know these values? The search fills them in; it can take up to 20 seconds. "
+                   "Press Enter after typing a value. The file stays on this computer.")
     with right:
         if not (file or sample):
             empty_scene("No light curve yet", "Upload a CSV with a time column (days) and a flux column, or a Kepler FITS "
                         "file. To see how it works, switch on the example file.")
             return
-        try:
-            if sample:
-                with open("data/example_light_curve.csv", "rb") as f:
-                    t, f_ = read_light_curve(f)
-            else:
-                t, f_ = read_light_curve(file)
-        except ValueError as e:
-            st.error(str(e), icon=":material/error:")
-            return
-        except Exception:
-            st.error("This file could not be read. Save it as a CSV with two columns, time and flux.", icon=":material/error:")
+        if problem:
+            st.error(problem, icon=":material/error:")
             return
         if not period or t0 is None or not dur:
-            st.info(f"Read {len(t):,} readings over {t[-1] - t[0]:.0f} days. Now enter the orbit, the middle of one dip "
-                    "and the dip duration.", icon=":material/edit:")
+            st.info(f"Read {len(t):,} readings over {t[-1] - t[0]:.0f} days. Now choose **Find the dip for me**, or enter "
+                    "the orbit, the middle of one dip and the dip duration.", icon=":material/edit:")
             return
         if dur / 24 >= period / 2:
             st.error("The dip must last less than half an orbit. Check the orbit (days) and the duration (hours).",
@@ -494,20 +603,21 @@ def check_file():
         except RuntimeError:
             st.error("There are too few readings around the dip to judge it.", icon=":material/error:")
             return
-        dual, slide5, _, _ = models()
-        g, l = z["global_view"][None, :, None], z["local_view"][None, :, None]
-        score = {DUAL: float(dual([g, l], training=False)[0, 0]), SLIDE5: float(slide5(g, training=False)[0, 0]),
+        g, l = z["global_view"][None], z["local_view"][None]
+        score = {FINAL: float(final_score(g, l, measure(z, period, dur / 24)[1][None])[0]),
+                 DUAL: float(models()["dual"]([g[..., None], l[..., None]], training=False)[0, 0]),
+                 SLIDE5: float(models()["slide5"](g[..., None], training=False)[0, 0]),
                  BLS: float(z["bls_snr"])}
         limits, depth = data()[2]["lightcurve"]["threshold"], float(z["bls_depth"]) * 1e6
         dips = len(np.unique(np.round((t[phase < dur / 48] - t0) / period)))
-        scene("Example: KIC 9651234" if sample else "Your light curve", score[DUAL], limits[DUAL],
+        scene("Example: KIC 9651234" if sample else "Your light curve", score[FINAL], limits[FINAL],
               [("One orbit", f"{period:.2f} days"), ("Dip lasts", f"{dur:.1f} hours"),
                ("Star dims by", f"{depth / 1e4:.3f}%"), ("Dips in the file", str(dips))], sky(depth))
         if depth <= 0:
             st.warning("There is no dip at these times, so the score means little. Check the orbit and the middle of the dip.",
                        icon=":material/warning:")
         elif dips < 3:
-            st.warning("Fewer than three dips were recorded. The CNN learned from about a year of data per star, so treat "
+            st.warning("Fewer than three dips were recorded. The model learned from about a year of data per star, so treat "
                        "this score with care.", icon=":material/warning:")
         charts(z, pd.Series(dict(period=period, duration=dur, tce_time0bk=t0)))
         methods(score, limits)
@@ -518,8 +628,8 @@ def results():
     metrics = data()[2]
     lcm, d = pd.DataFrame(metrics["lightcurve"]), scored("test")
     neg = d[d.label == 0]
-    alarms = {m: int(lcm.loc[m, "False alarms"]) for m in (BLS, SLIDE5, DUAL)}
-    st.title(f"The dual-view CNN cuts false alarms from {alarms[BLS]} to {alarms[DUAL]}")
+    alarms = {m: int(lcm.loc[m, "False alarms"]) for m in (BLS, SLIDE5, DUAL, FINAL)}
+    st.title(f"The final model cuts false alarms from {alarms[BLS]} to {alarms[FINAL]}")
     st.markdown(f"Tested on {len(d)} signals from stars the models never saw: {int(d.label.sum())} planet candidates "
                 f"and {len(neg)} false positives. BLS is the classical method we compare against.")
 
@@ -528,10 +638,10 @@ def results():
         st.header("False alarms, by cause", anchor=False)
         fig = go.Figure()
         groups = [("AFP", "Eclipsing binaries<br>and similar"), ("NTP", "Noise")]
-        for m in (BLS, SLIDE5, DUAL):
+        for m in (BLS, SLIDE5, DUAL, FINAL):
             n = [int((neg[neg.av == g][m] >= lcm.loc[m, "threshold"]).sum()) for g, _ in groups]
             fig.add_bar(x=[t for _, t in groups], y=n, name=NAME[m], marker=dict(color=COLOUR[m], cornerradius=4),
-                        width=.2, text=n, textposition="outside", cliponaxis=False,
+                        width=.18, text=n, textposition="outside", cliponaxis=False,
                         hovertemplate=NAME[m] + ": %{y} false alarms<extra></extra>")
         fig.update_layout(barmode="group", bargap=.3)
         style(fig, 360, None, "Signals wrongly flagged").update_xaxes(showgrid=False)
@@ -542,7 +652,7 @@ def results():
         st.header("Ranking quality (ROC-AUC)", anchor=False)
         ci = pd.read_csv("screenshots/bootstrap_ci.csv", index_col=0)
         fig = go.Figure()
-        for m in (BLS, SLIDE5, DUAL):
+        for m in (BLS, SLIDE5, DUAL, FINAL):
             v, lo, hi = lcm.loc[m, "ROC_AUC"], ci.loc[m, "low"], ci.loc[m, "high"]
             fig.add_scatter(x=[v], y=[NAME[m]], mode="markers+text", text=[f"{v:.3f}"], textposition="top center",
                             marker=dict(size=13, color=COLOUR[m]), showlegend=False, cliponaxis=False,
@@ -555,8 +665,22 @@ def results():
 
     names = {"Precision": "Precision", "Recall": "Recall", "F1": "F1", "ROC_AUC": "ROC-AUC", "PR_AUC": "PR-AUC"}
     st.header("Models that read light curves", anchor=False)
-    t = lcm.loc[[DUAL, SLIDE5, BLS], [*names, "False alarms"]].rename(index=NAME, columns=names)
+    t = lcm.loc[[FINAL, DUAL, SLIDE5, BLS], [*names, "False alarms"]].rename(index=NAME, columns=names)
     st.dataframe(t.style.format("{:.3f}", subset=list(names.values())).format("{:.0f}", subset=["False alarms"]))
+    gain = ci.loc["final minus dual view"]
+    cv = pd.read_csv("screenshots/model_comparison.csv", index_col=0).ROC_AUC
+    st.markdown(f"**The final model** averages a dual-view CNN, which judges the shape of the dip, with boosted trees, which "
+                f"judge its measurements. On the 1,190 training and validation stars, each scored by a version that had not "
+                f"seen it, ROC-AUC is {cv['gl x2']:.3f} for the CNN alone, {cv['trees']:.3f} for the trees alone and "
+                f"{cv['gl x2 + trees']:.3f} for both. On these {len(d)} test stars the gain over the CNN is smaller "
+                f"(95% interval {gain.low:+.3f} to {gain.high:+.3f}), too small to be sure of with so few stars, and the "
+                "number of false alarms is about the same as for the CNN.")
+    share = data()[1].label.mean()
+    hit, slip = lcm.loc[FINAL, "Recall"], alarms[FINAL] / len(neg)
+    st.markdown(f"Half of these test signals are planet candidates. In NASA's full labelled list only {share:.0%} are. At that "
+                f"share, about **{hit * share / (hit * share + slip * (1 - share)):.0%}** of the signals the final model "
+                f"flags would be planet candidates, not {lcm.loc[FINAL, 'Precision']:.0%}. This assumes the same kinds of "
+                "false positives.")
     st.markdown("BLS finds dips; it was not built to judge them. Kepler's own search had already found every signal "
                 "here, so this shows the CNN is useful as a **checking step after detection**, not as a replacement "
                 "for BLS.")
@@ -591,13 +715,15 @@ def method():
 2. **Clean** them: remove outliers and flatten the star's own slow changes.
 3. **Fold** the recording at the orbital period, so all the dips line up.
 4. **Summarise** it as two curves: the whole orbit (201 values) and a close-up of the dip (61 values).
-5. **Score** both curves with the dual-view CNN, from 0 to 1.
+5. **Measure** the dip: its depth and strength, the orbit, a possible second dip, and whether odd and even dips differ.
+6. **Score** it from 0 to 1. A CNN judges the two curves, boosted trees judge the measurements, and the final model
+   averages the two.
 """)
     with b:
         st.header("How we kept the test fair", anchor=False)
         st.markdown("""
 - **Split by star.** Signals from one star never appear in both training and test data.
-- **Cut-offs set on validation stars.** The test stars played no part in training or tuning.
+- **Design and cut-offs chosen without the test stars.** They were scored only after the design was fixed.
 - **Fixed random seed**, so the results can be reproduced.
 """)
         st.header("What it can't do", anchor=False)
@@ -605,10 +731,11 @@ def method():
 - The light-curve test set is small and half planets. Real planets are rarer, so expect lower precision in practice.
 - A high score is a reason to look closer. Confirming a planet needs follow-up observations.
 """)
-    st.header("The two networks", anchor=False)
+    st.header("The two original networks", anchor=False)
     st.image("screenshots/14_cnn_architectures.png",
              caption="Top: the slide-5 CNN. Bottom: the whole-orbit half of the dual-view CNN. A second half reads "
-                     "the close-up, and the final layers combine the two.")
+                     "the close-up, and the final layers combine the two. The final model uses five trainings of the "
+                     "dual-view design.")
     st.markdown("**Data:** NASA Exoplanet Archive (Kepler DR24 signals and labels) and MAST (Kepler light curves). "
                 "**Based on:** Shallue & Vanderburg (2018), AJ 155, 94.")
 

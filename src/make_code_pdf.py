@@ -52,8 +52,9 @@ sections = [s for s in sections if any(k[0] == "code" for k in s["cells"])]
 app_src = open(os.path.join(ROOT, "app.py"), encoding="utf-8").read()
 n_lines = sum(len(k[2].splitlines()) for s in sections for k in s["cells"] if k[0] == "code")
 
+EXTRA = [("final_model.py", "Final model"), ("evidence.py", "Measurements for the final model"), ("find_dip.py", "Dip search")]
 clean = lambda t: re.sub(r'^\d+(\.\d+)?\.?\s*', '', t)
-toc = "".join(f"<li>{html.escape(clean(s['title']))}</li>" for s in sections) + "<li>Appendix — Streamlit demo app (app.py)</li>"
+toc = "".join(f"<li>{html.escape(clean(s['title']))}</li>" for s in sections) + "<li>Appendix — Streamlit demo app (app.py)</li>" + "".join(f"<li>Appendix — {t} (src/{f})</li>" for f, t in EXTRA)
 body = []
 for i, s in enumerate(sections, 1):
     body.append(f"<h2>{i}. {html.escape(clean(s['title']))}</h2>")
@@ -64,6 +65,9 @@ for i, s in enumerate(sections, 1):
             body.append(f"<div class='cell'><div class='lbl'>In [{k[1]}]</div>{block(k[2])}</div>")
 body.append("<h2 class='newpage'>Appendix — Streamlit demo app (<code>app.py</code>)</h2>")
 body.append(f"<div class='cell'>{block(app_src)}</div>")
+for f, t in EXTRA:
+    body.append(f"<h2 class='newpage'>Appendix — {t} (<code>src/{f}</code>)</h2>")
+    body.append(f"<div class='cell'>{block(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read())}</div>")
 
 page = f"""<!doctype html><html><head><meta charset="utf-8"><title>Exoplanet Finder — Source Code</title>
 <style>

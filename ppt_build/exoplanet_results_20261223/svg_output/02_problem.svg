@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 902.08 82.8" font-style="normal" text-anchor="start">
+    <text x="72" y="84.3" font-size="38" font-weight="bold" fill="#17202E">Only 23% of these signals are planet candidates</text>
+    <text x="72" y="125.7" font-size="26" font-weight="normal" fill="#55627A">15,737 Kepler signals labelled by NASA</text>
+  </g>
+  <g id="signals-pc" data-pptx-bounds="72 220 255.88 258.4">
+    <rect x="72" y="220" width="255.87164008" height="150" fill="#1B64BE" stroke="none" />
+    <text x="92" y="311.5" font-size="44" text-anchor="start" font-weight="bold" font-style="normal" fill="#FFFFFF">3,600</text>
+    <text x="72" y="410.7" font-size="22" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Planet candidates</text>
+    <text x="72" y="441.4" font-size="20" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">The dip looks like a<tspan x="72" dy="30">planet crossing its star.</tspan></text>
+  </g>
+  <g id="signals-afp" data-pptx-bounds="331.87 220 688.71 258.4">
+    <rect x="331.87164008" y="220" width="688.70229396" height="150" fill="#8FB8EA" stroke="none" />
+    <text x="351.87164008" y="311.5" font-size="44" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">9,596</text>
+    <text x="331.87164008" y="410.7" font-size="22" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Astrophysical false positives</text>
+    <text x="331.87164008" y="441.4" font-size="20" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">Real dips with another cause, mostly two stars eclipsing<tspan x="331.87164008" dy="30">each other.</tspan></text>
+  </g>
+  <g id="signals-ntp" data-pptx-bounds="1024.57 220 179.43 228.4">
+    <rect x="1024.57393404" y="220" width="179.42606596" height="150" fill="#D5DDE8" stroke="none" />
+    <text x="1044.57393404" y="311.5" font-size="44" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">2,541</text>
+    <text x="1024.57393404" y="410.7" font-size="22" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Noise</text>
+    <text x="1024.57393404" y="441.4" font-size="20" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">No real crossing.</text>
+  </g>
+  <g id="task" data-pptx-bounds="72 572 787.08 31.2">
+    <text x="72" y="594.1" font-size="26" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">Our task: rank the signals, so people check the likely planets first.</text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">2</text>
+  </g>
+</svg>

@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import warnings
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
@@ -155,7 +156,10 @@ def process_tce(row, tmpdir):
     out_path = os.path.join(OUT, f"{int(row.kepid)}_{int(row.tce_plnt_num)}.npz")
     if not os.path.exists(out_path):
         t, f = load_star(row.kepid, tmpdir)
-        np.savez_compressed(out_path, **make_views(t, f, row.tce_period, row.tce_time0bk, row.tce_duration / 24.0))
+        views = make_views(t, f, row.tce_period, row.tce_time0bk, row.tce_duration / 24.0)
+        part = out_path[:-4] + ".part.npz"       # rename only when complete: a stopped run leaves no broken file
+        np.savez_compressed(part, **views)
+        os.replace(part, out_path)
     return out_path
 
 
@@ -170,7 +174,6 @@ def main():
     df = load_labelled()
     # one TCE per star keeps the star-level split clean; skip very long periods
     df = df[df.tce_period < 120].drop_duplicates("kepid")
-    rng = np.random.default_rng(42)
     pos = df[df.label == 1].sample(args.n_per_class, random_state=42)
     neg = df[df.label == 0].sample(args.n_per_class, random_state=42)
     subset = pd.concat([pos, neg]).sample(frac=1, random_state=42)
@@ -178,7 +181,7 @@ def main():
     print(f"Fetching {len(subset)} TCEs ({args.n_per_class} per class)", flush=True)
 
     tmpdir = tempfile.mkdtemp(prefix="kepler_")
-    ok, fail = 0, 0
+    ok, fail, reasons = 0, 0, Counter()
     with ThreadPoolExecutor(args.workers) as ex:
         futs = {ex.submit(process_tce, r, tmpdir): r for r in subset.itertuples()}
         for i, fu in enumerate(as_completed(futs), 1):
@@ -186,9 +189,12 @@ def main():
                 fu.result(); ok += 1
             except Exception as e:  # noqa: BLE001
                 fail += 1
+                reasons[f"{type(e).__name__}: {str(e).strip()[:100]}"] += 1
             if i % 50 == 0:
                 print(f"{i}/{len(subset)}  ok={ok} fail={fail}", flush=True)
     print(f"done ok={ok} fail={fail}")
+    for why, n in reasons.most_common(5):
+        print(f"  {n} x {why}")
 
 
 if __name__ == "__main__":

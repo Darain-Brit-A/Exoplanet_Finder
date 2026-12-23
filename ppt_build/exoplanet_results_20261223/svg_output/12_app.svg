@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 367.47 140.6">
+    <text x="72" y="84.3" font-size="38" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">You can check your<tspan x="72" dy="47.5">own signal in the</tspan><tspan x="72" dy="47.5">web app</tspan></text>
+  </g>
+  <g id="steps" data-pptx-bounds="72 270 361.92 214.1" fill="#17202E" font-size="21" font-weight="normal" font-style="normal" text-anchor="start">
+    <text x="72" y="287.85">Upload a light curve, or type in its<tspan x="72" dy="31.5">measurements</tspan></text>
+    <text x="72" y="366.55">No orbit? The app can search for the<tspan x="72" dy="31.5">dip</tspan></text>
+    <text x="72" y="445.25">See the score, and the reasons<tspan x="72" dy="31.5">behind it</tspan></text>
+  </g>
+  <g id="screenshot" data-pptx-bounds="489.5 99.5 719 521.7">
+    <svg x="490" y="100" width="718" height="491" viewBox="0.075 0.07 0.85 0.93" preserveAspectRatio="none" overflow="hidden">
+      <image href="../images/24_app_check_light_curve.jpg" data-pptx-alt="The web app scoring KIC 9651234" x="0" y="0" width="1" height="1" preserveAspectRatio="none" />
+    </svg>
+    <rect x="490" y="100" width="718" height="491" fill="none" stroke="#D5DDE8" stroke-width="1" />
+    <text x="490" y="615.6" font-size="16" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">The app scoring our example star, KIC 9651234</text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">12</text>
+  </g>
+</svg>

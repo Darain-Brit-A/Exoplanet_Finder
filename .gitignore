@@ -1,0 +1,27 @@
+# made by Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# half-finished downloads
+*.part.npz
+
+# zipped copies of this folder
+exoplanet_project.zip
+exoplanet_results.zip
+
+# local tool settings
+.claude/
+
+# most light curves are downloaded by src/fetch_lightcurves.py (150 MB)
+data/lightcurves/
+
+# out-of-fold scores, rebuilt by src/final_model.py compare
+data/cv_scores.csv
+
+# Slide build output (the finished deck is in the project root)
+ppt_build/*/backup/
+ppt_build/*/exports/
+ppt_build/*/validation/
+*.lock

@@ -1,0 +1,9 @@
+{
+  "Precision": 0.8407,
+  "Recall": 0.9314,
+  "F1": 0.8837,
+  "ROC_AUC": 0.9638,
+  "PR_AUC": 0.9626,
+  "threshold": 0.518,
+  "False alarms": 18.0
+}

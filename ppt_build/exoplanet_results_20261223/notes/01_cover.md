@@ -1,0 +1,1 @@
+Good morning. Our project is the Exoplanet Finder. We trained a convolutional neural network to tell real planet signals from false alarms. The yellow line is real data. It is the brightness of one Kepler star, and the dip in the middle is what we are looking for.

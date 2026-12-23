@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 819.53 45.6">
+    <text x="72" y="84.3" font-size="38" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">We delivered the three things we proposed</text>
+  </g>
+  <g id="aim-ranked" data-pptx-bounds="71.5 173.65 1137 60.85">
+    <text x="72" y="195.75" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">A ranked candidate list</text>
+    <text x="580" y="194.625" font-size="23" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">All 210 test signals, ordered by planet score</text>
+    <line x1="72" y1="234" x2="1208" y2="234" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+  </g>
+  <g id="aim-alarms" data-pptx-bounds="71.5 269.65 1137 60.85">
+    <text x="72" y="291.75" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Fewer false alarms than BLS</text>
+    <text x="580" y="290.625" font-size="23" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">Down from 60 to 16 with our dual-view CNN</text>
+    <line x1="72" y1="330" x2="1208" y2="330" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+  </g>
+  <g id="aim-evidence" data-pptx-bounds="71.5 349.82 1137 76.68">
+    <text x="72" y="387.75" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Evidence a person can check</text>
+    <text x="580" y="369.375" font-size="23" text-anchor="start" font-weight="normal" font-style="normal" fill="#17202E">The web app shows the dip, the light curve and the<tspan x="580" dy="34.5">reasons for the score</tspan></text>
+    <line x1="72" y1="426" x2="1208" y2="426" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+  </g>
+  <g id="changes" data-pptx-bounds="72 462 1129.28 90.2" font-style="normal" text-anchor="start">
+    <text x="72" y="482.4" font-size="24" font-weight="bold" fill="#1B64BE">What changed since the proposal</text>
+    <text x="580" y="481.85" font-size="21" font-weight="normal" fill="#17202E">We used Kepler data only, not TESS. We added the close-up<tspan x="580" dy="31.5">view, an MLP on NASA's measurements, and a final model that</tspan><tspan x="580" dy="31.5">combines shape and measurements.</tspan></text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">13</text>
+  </g>
+</svg>

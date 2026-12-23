@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 863.84 45.6">
+    <text x="72" y="84.3" font-size="38" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">Adding measurements makes the CNN better</text>
+  </g>
+  <g id="axis" data-pptx-bounds="454.44 118 591.12 279.2">
+    <text x="470" y="133.3" font-size="18" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">ROC-AUC on 1,190 stars, each scored by a version that never saw it</text>
+    <line x1="470" y1="160" x2="470" y2="372" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+    <text x="470" y="391.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.92</text>
+    <line x1="610" y1="160" x2="610" y2="372" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+    <text x="610" y="391.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.93</text>
+    <line x1="750" y1="160" x2="750" y2="372" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+    <text x="750" y="391.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.94</text>
+    <line x1="890" y1="160" x2="890" y2="372" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+    <text x="890" y="391.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.95</text>
+    <line x1="1030" y1="160" x2="1030" y2="372" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+    <text x="1030" y="391.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.96</text>
+  </g>
+  <g id="row-final" data-pptx-bounds="303.65 169 753.88 47.2">
+    <text x="444" y="186.85" font-size="21" text-anchor="end" font-weight="bold" font-style="normal" fill="#17202E">Final model</text>
+    <text x="444" y="210.6" font-size="16" text-anchor="end" font-weight="normal" font-style="normal" fill="#55627A">average of the two</text>
+    <circle cx="981" cy="194" r="11" fill="#1B64BE" stroke="none" />
+    <text x="1003" y="197" font-size="20" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">0.957</text>
+  </g>
+  <g id="row-trees" data-pptx-bounds="267.42 241 728.51 47.2">
+    <text x="444" y="258.85" font-size="21" text-anchor="end" font-weight="normal" font-style="normal" fill="#17202E">Boosted trees</text>
+    <text x="444" y="282.6" font-size="16" text-anchor="end" font-weight="normal" font-style="normal" fill="#55627A">read the measurements</text>
+    <circle cx="919.4" cy="266" r="11" fill="#8FB8EA" stroke="none" />
+    <text x="941.4" y="269" font-size="20" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">0.952</text>
+  </g>
+  <g id="row-cnn" data-pptx-bounds="289.62 313 468.31 47.2">
+    <text x="444" y="330.85" font-size="21" text-anchor="end" font-weight="normal" font-style="normal" fill="#17202E">Dual-view CNN</text>
+    <text x="444" y="354.6" font-size="16" text-anchor="end" font-weight="normal" font-style="normal" fill="#55627A">reads the shape</text>
+    <circle cx="681.4" cy="338" r="11" fill="#8FB8EA" stroke="none" />
+    <text x="703.4" y="341" font-size="20" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">0.935</text>
+  </g>
+  <g id="rule" data-pptx-bounds="71.5 429.5 1137 1">
+    <line x1="72" y1="430" x2="1208" y2="430" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+  </g>
+  <g id="why" data-pptx-bounds="72 456 497.91 118.8" fill="#17202E" font-style="normal" text-anchor="start">
+    <text x="72" y="476.4" font-size="24" font-weight="bold">Why it helps</text>
+    <text x="72" y="507.8" font-size="20" font-weight="normal">The CNN sees every dip at the same depth. The trees<tspan x="72" dy="30">add its real depth, the orbit, and any second dip, a</tspan><tspan x="72" dy="30">sign of two eclipsing stars.</tspan></text>
+  </g>
+  <g id="test" data-pptx-bounds="660 456 504.17 118.8" fill="#17202E" font-style="normal" text-anchor="start">
+    <text x="660" y="476.4" font-size="24" font-weight="bold">On the 210 test stars</text>
+    <text x="660" y="507.8" font-size="20" font-weight="normal">ROC-AUC 0.964, against 0.952 for the CNN alone. It<tspan x="660" dy="30">finds 95 of 102 planet candidates with 18 false alarms.</tspan><tspan x="660" dy="30">This gain is too small to be sure of with so few stars.</tspan></text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">10</text>
+  </g>
+</svg>

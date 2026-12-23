@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 960.84 45.6">
+    <text x="72" y="84.3" font-size="38" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">A planet leaves a small dip that repeats every orbit</text>
+  </g>
+  <g id="axes" data-pptx-bounds="83.68 118 726.82 515.2">
+    <g id="axes-chartArea">
+      <!-- chart-plot-area: object=axes x=150 y=150 width=660 height=430 -->
+      <line x1="150" y1="270.9375" x2="810" y2="270.9375" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="138" y="272.5375" font-size="16" text-anchor="end" font-weight="normal" font-style="normal" fill="#55627A">0.00%</text>
+      <line x1="150" y1="405.3125" x2="810" y2="405.3125" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="138" y="406.9125" font-size="16" text-anchor="end" font-weight="normal" font-style="normal" fill="#55627A">−0.05%</text>
+      <line x1="150" y1="539.6875" x2="810" y2="539.6875" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="138" y="541.2875" font-size="16" text-anchor="end" font-weight="normal" font-style="normal" fill="#55627A">−0.10%</text>
+      <text x="160.64516129" y="601.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">−12</text>
+      <text x="320.32258065" y="601.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">−6</text>
+      <text x="480" y="601.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0</text>
+      <text x="639.67741935" y="601.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">6</text>
+      <text x="799.35483871" y="601.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">12</text>
+      <text x="480" y="627.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">Hours from the middle of the dip</text>
+      <text x="150" y="131.6" font-size="16" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">Change in the star's brightness</text>
+    </g>
+  </g>
+  <g id="readings" data-pptx-bounds="156.3 161.2 649.8 405" fill="#B9C5D6" stroke="none">
+    <circle cx="159.7" cy="240.9" r="2.6" />
+    <circle cx="172.8" cy="193.1" r="2.6" />
+    <circle cx="198.9" cy="305.6" r="2.6" />
+    <circle cx="211.9" cy="288.5" r="2.6" />
+    <circle cx="225" cy="271.9" r="2.6" />
+    <circle cx="238" cy="318" r="2.6" />
+    <circle cx="251.1" cy="247.1" r="2.6" />
+    <circle cx="264.1" cy="342.4" r="2.6" />
+    <circle cx="277.2" cy="321.2" r="2.6" />
+    <circle cx="290.2" cy="239.9" r="2.6" />
+    <circle cx="303.3" cy="341.7" r="2.6" />
+    <circle cx="316.3" cy="274.1" r="2.6" />
+    <circle cx="329.4" cy="353.9" r="2.6" />
+    <circle cx="342.4" cy="254.8" r="2.6" />
+    <circle cx="355.5" cy="226.1" r="2.6" />
+    <circle cx="368.5" cy="264.1" r="2.6" />
+    <circle cx="381.6" cy="285.8" r="2.6" />
+    <circle cx="394.6" cy="261" r="2.6" />
+    <circle cx="407.7" cy="248.3" r="2.6" />
+    <circle cx="420.7" cy="473.2" r="2.6" />
+    <circle cx="433.8" cy="522.6" r="2.6" />
+    <circle cx="446.8" cy="449.2" r="2.6" />
+    <circle cx="459.9" cy="334" r="2.6" />
+    <circle cx="472.9" cy="485.9" r="2.6" />
+    <circle cx="486" cy="557.2" r="2.6" />
+    <circle cx="499" cy="523.2" r="2.6" />
+    <circle cx="512.1" cy="438.7" r="2.6" />
+    <circle cx="525.1" cy="400.4" r="2.6" />
+    <circle cx="538.2" cy="471.3" r="2.6" />
+    <circle cx="551.2" cy="413.5" r="2.6" />
+    <circle cx="564.3" cy="255.4" r="2.6" />
+    <circle cx="577.3" cy="288.1" r="2.6" />
+    <circle cx="590.4" cy="223.8" r="2.6" />
+    <circle cx="603.5" cy="271.8" r="2.6" />
+    <circle cx="616.5" cy="237.1" r="2.6" />
+    <circle cx="629.5" cy="194" r="2.6" />
+    <circle cx="642.6" cy="308.3" r="2.6" />
+    <circle cx="655.6" cy="217.9" r="2.6" />
+    <circle cx="668.7" cy="248.3" r="2.6" />
+    <circle cx="681.8" cy="274.9" r="2.6" />
+    <circle cx="694.8" cy="182.2" r="2.6" />
+    <circle cx="707.9" cy="178.3" r="2.6" />
+    <circle cx="720.9" cy="285.6" r="2.6" />
+    <circle cx="733.9" cy="270.3" r="2.6" />
+    <circle cx="747" cy="288.8" r="2.6" />
+    <circle cx="760" cy="167.9" r="2.6" />
+    <circle cx="773.1" cy="274.6" r="2.6" />
+    <circle cx="786.2" cy="267.4" r="2.6" />
+    <circle cx="158.9" cy="376" r="2.6" />
+    <circle cx="185" cy="371.5" r="2.6" />
+    <circle cx="198.1" cy="283.5" r="2.6" />
+    <circle cx="224.2" cy="255.2" r="2.6" />
+    <circle cx="237.2" cy="270.7" r="2.6" />
+    <circle cx="250.3" cy="320.8" r="2.6" />
+    <circle cx="263.3" cy="293.6" r="2.6" />
+    <circle cx="276.4" cy="373" r="2.6" />
+    <circle cx="289.5" cy="301.3" r="2.6" />
+    <circle cx="302.5" cy="323.6" r="2.6" />
+    <circle cx="315.6" cy="329.9" r="2.6" />
+    <circle cx="328.6" cy="301.2" r="2.6" />
+    <circle cx="341.6" cy="320.6" r="2.6" />
+    <circle cx="354.7" cy="297.8" r="2.6" />
+    <circle cx="367.7" cy="329" r="2.6" />
+    <circle cx="380.8" cy="303.1" r="2.6" />
+    <circle cx="393.9" cy="287.7" r="2.6" />
+    <circle cx="406.9" cy="368.2" r="2.6" />
+    <circle cx="420" cy="534.7" r="2.6" />
+    <circle cx="433" cy="479.6" r="2.6" />
+    <circle cx="446.1" cy="459.8" r="2.6" />
+    <circle cx="459.1" cy="463" r="2.6" />
+    <circle cx="472.1" cy="528.3" r="2.6" />
+    <circle cx="485.2" cy="485.7" r="2.6" />
+    <circle cx="498.3" cy="540.5" r="2.6" />
+    <circle cx="511.3" cy="526" r="2.6" />
+    <circle cx="537.4" cy="468.9" r="2.6" />
+    <circle cx="563.5" cy="263" r="2.6" />
+    <circle cx="576.6" cy="199.6" r="2.6" />
+    <circle cx="589.6" cy="206.2" r="2.6" />
+    <circle cx="602.7" cy="227.1" r="2.6" />
+    <circle cx="615.7" cy="355.1" r="2.6" />
+    <circle cx="628.8" cy="217.3" r="2.6" />
+    <circle cx="641.8" cy="255.2" r="2.6" />
+    <circle cx="654.9" cy="401.6" r="2.6" />
+    <circle cx="667.9" cy="230.7" r="2.6" />
+    <circle cx="681" cy="230.9" r="2.6" />
+    <circle cx="707.1" cy="234.1" r="2.6" />
+    <circle cx="720.1" cy="300.3" r="2.6" />
+    <circle cx="733.2" cy="244.1" r="2.6" />
+    <circle cx="746.2" cy="271.4" r="2.6" />
+    <circle cx="759.3" cy="214.2" r="2.6" />
+    <circle cx="785.4" cy="291.8" r="2.6" />
+    <circle cx="798.4" cy="285.6" r="2.6" />
+    <circle cx="161.4" cy="335.9" r="2.6" />
+    <circle cx="174.5" cy="235.9" r="2.6" />
+    <circle cx="187.6" cy="269.1" r="2.6" />
+    <circle cx="200.6" cy="282" r="2.6" />
+    <circle cx="213.7" cy="264.1" r="2.6" />
+    <circle cx="226.7" cy="233.7" r="2.6" />
+    <circle cx="239.8" cy="196.7" r="2.6" />
+    <circle cx="252.8" cy="299.5" r="2.6" />
+    <circle cx="265.8" cy="260.2" r="2.6" />
+    <circle cx="278.9" cy="331.7" r="2.6" />
+    <circle cx="292" cy="273.4" r="2.6" />
+    <circle cx="305" cy="270.3" r="2.6" />
+    <circle cx="318.1" cy="254.1" r="2.6" />
+    <circle cx="331.1" cy="224.8" r="2.6" />
+    <circle cx="344.2" cy="217" r="2.6" />
+    <circle cx="357.2" cy="210.9" r="2.6" />
+    <circle cx="370.3" cy="207.5" r="2.6" />
+    <circle cx="383.3" cy="212.2" r="2.6" />
+    <circle cx="396.4" cy="316.4" r="2.6" />
+    <circle cx="409.4" cy="455.7" r="2.6" />
+    <circle cx="422.5" cy="441.8" r="2.6" />
+    <circle cx="435.5" cy="485.7" r="2.6" />
+    <circle cx="448.6" cy="460.9" r="2.6" />
+    <circle cx="461.6" cy="435" r="2.6" />
+    <circle cx="474.7" cy="469.4" r="2.6" />
+    <circle cx="487.7" cy="563.6" r="2.6" />
+    <circle cx="500.8" cy="486" r="2.6" />
+    <circle cx="513.8" cy="533.6" r="2.6" />
+    <circle cx="526.9" cy="439.4" r="2.6" />
+    <circle cx="539.9" cy="540.2" r="2.6" />
+    <circle cx="553" cy="438.6" r="2.6" />
+    <circle cx="566" cy="284.7" r="2.6" />
+    <circle cx="579.1" cy="170.3" r="2.6" />
+    <circle cx="592.1" cy="318.7" r="2.6" />
+    <circle cx="605.2" cy="248" r="2.6" />
+    <circle cx="618.3" cy="174.2" r="2.6" />
+    <circle cx="631.3" cy="217.8" r="2.6" />
+    <circle cx="644.4" cy="163.8" r="2.6" />
+    <circle cx="657.4" cy="237.9" r="2.6" />
+    <circle cx="670.5" cy="309.4" r="2.6" />
+    <circle cx="683.5" cy="246.1" r="2.6" />
+    <circle cx="709.6" cy="239.6" r="2.6" />
+    <circle cx="722.7" cy="261.8" r="2.6" />
+    <circle cx="735.7" cy="341.3" r="2.6" />
+    <circle cx="748.8" cy="254.6" r="2.6" />
+    <circle cx="761.8" cy="319.5" r="2.6" />
+    <circle cx="774.9" cy="270.8" r="2.6" />
+    <circle cx="787.9" cy="272.9" r="2.6" />
+    <circle cx="801" cy="261.6" r="2.6" />
+    <circle cx="163.9" cy="233.1" r="2.6" />
+    <circle cx="177" cy="265.6" r="2.6" />
+    <circle cx="190.1" cy="229.6" r="2.6" />
+    <circle cx="216.1" cy="269.1" r="2.6" />
+    <circle cx="229.2" cy="242.6" r="2.6" />
+    <circle cx="242.2" cy="254.5" r="2.6" />
+    <circle cx="255.3" cy="212.5" r="2.6" />
+    <circle cx="268.3" cy="246.8" r="2.6" />
+    <circle cx="281.4" cy="360.5" r="2.6" />
+    <circle cx="294.5" cy="367.8" r="2.6" />
+    <circle cx="307.5" cy="244.6" r="2.6" />
+    <circle cx="320.6" cy="231.4" r="2.6" />
+    <circle cx="333.6" cy="278.3" r="2.6" />
+    <circle cx="346.7" cy="180.5" r="2.6" />
+    <circle cx="359.7" cy="262.8" r="2.6" />
+    <circle cx="372.8" cy="254.2" r="2.6" />
+    <circle cx="385.8" cy="272.1" r="2.6" />
+    <circle cx="398.9" cy="275.8" r="2.6" />
+    <circle cx="411.9" cy="395.6" r="2.6" />
+    <circle cx="425" cy="486.3" r="2.6" />
+    <circle cx="438" cy="522.6" r="2.6" />
+    <circle cx="451.1" cy="472.4" r="2.6" />
+    <circle cx="477.2" cy="546.7" r="2.6" />
+    <circle cx="490.2" cy="500.6" r="2.6" />
+    <circle cx="503.3" cy="503.4" r="2.6" />
+    <circle cx="516.3" cy="490.8" r="2.6" />
+    <circle cx="529.4" cy="548.2" r="2.6" />
+    <circle cx="542.4" cy="400.4" r="2.6" />
+    <circle cx="555.5" cy="345.3" r="2.6" />
+    <circle cx="568.5" cy="277" r="2.6" />
+    <circle cx="594.6" cy="223.9" r="2.6" />
+    <circle cx="607.7" cy="288.8" r="2.6" />
+    <circle cx="620.7" cy="226.8" r="2.6" />
+    <circle cx="646.8" cy="414.4" r="2.6" />
+    <circle cx="659.9" cy="320.6" r="2.6" />
+    <circle cx="672.9" cy="354.5" r="2.6" />
+    <circle cx="686" cy="386.4" r="2.6" />
+    <circle cx="699" cy="333" r="2.6" />
+    <circle cx="712.1" cy="261.9" r="2.6" />
+    <circle cx="725.1" cy="272.7" r="2.6" />
+    <circle cx="738.2" cy="256" r="2.6" />
+    <circle cx="751.2" cy="286.9" r="2.6" />
+    <circle cx="764.3" cy="304.9" r="2.6" />
+    <circle cx="777.3" cy="356.9" r="2.6" />
+    <circle cx="790.4" cy="320.7" r="2.6" />
+    <circle cx="803.5" cy="298.1" r="2.6" />
+  </g>
+  <g id="median-curve" data-pptx-bounds="158.1 215.5 643.81 314.8">
+    <path fill="none" stroke="#1B64BE" stroke-width="4" stroke-linejoin="round" d="M160.1 288.4 L176.1 235.9 L192.1 283.5 L208.1 282.0 L224.1 255.2 L240.1 262.6 L256.1 293.6 L272.0 326.5 L288.0 301.3 L304.0 297.0 L320.0 264.1 L336.0 289.7 L352.0 221.5 L368.0 259.1 L384.0 279.0 L400.0 281.7 L416.0 455.7 L432.0 486.3 L448.0 460.4 L464.0 435.0 L480.0 528.3 L496.0 503.4 L512.0 508.4 L528.0 439.4 L544.0 468.9 L560.0 284.7 L576.0 238.3 L592.0 223.9 L608.0 271.8 L624.0 217.5 L640.0 281.7 L656.0 279.2 L672.0 278.8 L688.0 246.1 L703.9 236.9 L719.9 272.7 L735.9 263.1 L751.9 271.4 L767.9 274.6 L783.9 291.8 L799.9 285.6" />
+  </g>
+  <g id="fact-depth" data-pptx-bounds="880 150 314.74 99.2" font-style="normal" text-anchor="start">
+    <text x="880" y="167.85" font-size="21" font-weight="normal" fill="#55627A">Depth</text>
+    <text x="880" y="209.2" font-size="40" font-weight="bold" fill="#17202E">0.09%</text>
+    <text x="880" y="242.2" font-size="20" font-weight="normal" fill="#17202E">How much light the planet blocks</text>
+  </g>
+  <g id="fact-duration" data-pptx-bounds="880 275.2 242.61 99.2" font-style="normal" text-anchor="start">
+    <text x="880" y="293.05" font-size="21" font-weight="normal" fill="#55627A">Duration</text>
+    <text x="880" y="334.4" font-size="40" font-weight="bold" fill="#17202E">6.2 hours</text>
+    <text x="880" y="367.4" font-size="20" font-weight="normal" fill="#17202E">How long it takes to cross</text>
+  </g>
+  <g id="fact-period" data-pptx-bounds="880 400.4 259.72 99.2" font-style="normal" text-anchor="start">
+    <text x="880" y="418.25" font-size="21" font-weight="normal" fill="#55627A">Period</text>
+    <text x="880" y="459.6" font-size="40" font-weight="bold" fill="#17202E">96.9 days</text>
+    <text x="880" y="492.6" font-size="20" font-weight="normal" fill="#17202E">One orbit, until the next dip</text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">3</text>
+  </g>
+  <g id="source" data-pptx-role="footer" data-pptx-bounds="445.15 676 389.7 16.8">
+    <text x="640" y="687.9" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">Kepler star KIC 9651234, four dips laid on top of each other</text>
+  </g>
+</svg>

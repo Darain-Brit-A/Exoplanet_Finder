@@ -35,37 +35,44 @@
     "Precision": {
       "BLS SNR (baseline)": 0.6154,
       "CNN \u2013 slide 5": 0.8165,
-      "CNN \u2013 dual view": 0.8545
+      "CNN \u2013 dual view": 0.8545,
+      "Final model": 0.8407
     },
     "Recall": {
       "BLS SNR (baseline)": 0.9412,
       "CNN \u2013 slide 5": 0.8725,
-      "CNN \u2013 dual view": 0.9216
+      "CNN \u2013 dual view": 0.9216,
+      "Final model": 0.9314
     },
     "F1": {
       "BLS SNR (baseline)": 0.7442,
       "CNN \u2013 slide 5": 0.8436,
-      "CNN \u2013 dual view": 0.8868
+      "CNN \u2013 dual view": 0.8868,
+      "Final model": 0.8837
     },
     "ROC_AUC": {
       "BLS SNR (baseline)": 0.6707,
       "CNN \u2013 slide 5": 0.8827,
-      "CNN \u2013 dual view": 0.9515
+      "CNN \u2013 dual view": 0.9515,
+      "Final model": 0.9638
     },
     "PR_AUC": {
       "BLS SNR (baseline)": 0.5439,
       "CNN \u2013 slide 5": 0.804,
-      "CNN \u2013 dual view": 0.9532
+      "CNN \u2013 dual view": 0.9532,
+      "Final model": 0.9626
     },
     "threshold": {
       "BLS SNR (baseline)": 5.3195,
       "CNN \u2013 slide 5": 0.6392,
-      "CNN \u2013 dual view": 0.2645
+      "CNN \u2013 dual view": 0.2645,
+      "Final model": 0.518
     },
     "False alarms": {
       "BLS SNR (baseline)": 60.0,
       "CNN \u2013 slide 5": 20.0,
-      "CNN \u2013 dual view": 16.0
+      "CNN \u2013 dual view": 16.0,
+      "Final model": 18.0
     }
   }
 }

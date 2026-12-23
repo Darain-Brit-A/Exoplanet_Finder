@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" lang="en-GB" data-pptx-page-role="content" font-family="Segoe UI">
+  <rect width="1280" height="720" fill="#FFFFFF" />
+  <g id="title" data-pptx-bounds="72 52 497.11 45.6">
+    <text x="72" y="84.3" font-size="38" text-anchor="start" font-weight="bold" font-style="normal" fill="#17202E">It also ranks signals better</text>
+  </g>
+  <g id="auc-axis" data-pptx-bounds="289.01 118 841.98 321.2">
+    <g id="auc-axis-chartArea">
+      <!-- chart-plot-area: object=auc-axis x=300 y=160 width=820 height=230 -->
+      <text x="300" y="133.3" font-size="18" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">ROC-AUC with 95% interval</text>
+      <line x1="300" y1="160" x2="300" y2="390" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="300" y="409.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.5</text>
+      <line x1="464" y1="160" x2="464" y2="390" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="464" y="409.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.6</text>
+      <line x1="628" y1="160" x2="628" y2="390" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="628" y="409.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.7</text>
+      <line x1="792" y1="160" x2="792" y2="390" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="792" y="409.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.8</text>
+      <line x1="956" y1="160" x2="956" y2="390" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="956" y="409.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">0.9</text>
+      <line x1="1120" y1="160" x2="1120" y2="390" fill="none" stroke="#D5DDE8" stroke-width="1" stroke-opacity="1" />
+      <text x="1120" y="409.6" font-size="16" text-anchor="middle" font-weight="normal" font-style="normal" fill="#55627A">1.0</text>
+      <text x="300" y="433.6" font-size="16" text-anchor="start" font-weight="normal" font-style="normal" fill="#55627A">Guessing</text>
+      <text x="1120" y="433.6" font-size="16" text-anchor="end" font-weight="normal" font-style="normal" fill="#55627A">Perfect</text>
+    </g>
+  </g>
+  <g id="auc-dual" data-pptx-bounds="119.92 162 967 53">
+    <text x="276" y="206" font-size="20" text-anchor="end" font-weight="bold" font-style="normal" fill="#17202E">Dual-view CNN</text>
+    <line x1="990.44" y1="204" x2="1083.92" y2="204" fill="none" stroke="#1B64BE" stroke-width="6" stroke-opacity="1" stroke-linecap="round" />
+    <circle cx="1041.28" cy="204" r="11" fill="#1B64BE" stroke="none" />
+    <text x="1041.28" y="179" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#17202E">0.952</text>
+  </g>
+  <g id="auc-proposed" data-pptx-bounds="133.35 236 873.21 53">
+    <text x="276" y="280" font-size="20" text-anchor="end" font-weight="normal" font-style="normal" fill="#17202E">Proposed CNN</text>
+    <line x1="847.76" y1="278" x2="1003.56" y2="278" fill="none" stroke="#8FB8EA" stroke-width="6" stroke-opacity="1" stroke-linecap="round" />
+    <circle cx="928.12" cy="278" r="11" fill="#8FB8EA" stroke="none" />
+    <text x="928.12" y="253" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#17202E">0.883</text>
+  </g>
+  <g id="auc-bls" data-pptx-bounds="158.32 310 548.12 53">
+    <text x="276" y="354" font-size="20" text-anchor="end" font-weight="normal" font-style="normal" fill="#17202E">BLS baseline</text>
+    <line x1="441.04" y1="352" x2="703.44" y2="352" fill="none" stroke="#8A97AB" stroke-width="6" stroke-opacity="1" stroke-linecap="round" />
+    <circle cx="580.44" cy="352" r="11" fill="#8A97AB" stroke="none" />
+    <text x="580.44" y="327" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#17202E">0.671</text>
+  </g>
+  <g id="metrics" data-pptx-bounds="72 462 640 184" font-size="17" fill="#17202E" text-anchor="start" font-weight="normal" font-style="normal" letter-spacing="0" stroke="none" stroke-width="1" fill-opacity="1" stroke-opacity="1" data-pptx-replace-with="table" data-pptx-fallback-sha256="e3ed3435c4c14250448598932e7a03a78df2fd10a5f0721f3c212466ee7e1a7b"><metadata type="application/json">{"x":72,"y":462,"width":640,"height":184,"schema":"ppt-master.semantic-table.v2","header_rows":1,"strict_grid":true,"column_widths":[213.5,163.5,135.5,127.5],"row_heights":[46.0,46.0,46.0,46.0],"style":{"font_family":"Segoe UI","font_size":17,"band_row":false,"padding":{"top":6.8,"bottom":6.8,"left":13.6,"right":13.6}},"defaults":{"cell":{"fill":"#FFFFFF","color":"#17202E","bold":false,"align":"r","borders":{"bottom":{"style":"solid","color":"#D5DDE8","width":1},"top":{"style":"solid","color":"#D5DDE8","width":1}}}},"cell_styles":{"cell-1":{"fill":"#F1F6FB","bold":true,"borders":{"bottom":{"style":"solid","color":"#1B64BE","width":1.6}}},"cell-2":{"borders":{"bottom":{"style":"solid","color":"#D5DDE8","width":1},"top":{"style":"solid","color":"#1B64BE","width":1.6}}}},"columns":[{"text":"Model","fill":"#F1F6FB","align":"l","bold":true,"borders":{"bottom":{"style":"solid","color":"#1B64BE","width":1.6}}},{"text":"Precision","cell_style":"cell-1"},{"text":"Recall","cell_style":"cell-1"},{"text":"F1","cell_style":"cell-1"}],"rows":[[{"text":"Dual-view CNN","align":"l","borders":{"bottom":{"style":"solid","color":"#D5DDE8","width":1},"top":{"style":"solid","color":"#1B64BE","width":1.6}}},{"text":"0.855","cell_style":"cell-2"},{"text":"0.922","cell_style":"cell-2"},{"text":"0.887","cell_style":"cell-2"}],[{"text":"Proposed CNN","fill":"#F6F6F7","align":"l"},{"text":"0.817","fill":"#F6F6F7"},{"text":"0.873","fill":"#F6F6F7"},{"text":"0.844","fill":"#F6F6F7"}],[{"text":"BLS baseline","align":"l"},{"text":"0.615"},{"text":"0.941"},{"text":"0.744"}]],"name":"metrics"}</metadata><rect x="72" y="462" width="640" height="46" fill="#F1F6FB" /><rect x="72" y="508" width="640" height="46" fill="#FFFFFF" /><rect x="72" y="554" width="640" height="46" fill="#F6F6F7" /><rect x="72" y="600" width="640" height="46" fill="#FFFFFF" /><line stroke="#1B64BE" x1="72" x2="712" y1="508" y2="508" stroke-width="1.6" /><line stroke="#D5DDE8" x1="72" x2="712" y1="554" y2="554" /><line stroke="#D5DDE8" x1="72" x2="712" y1="600" y2="600" /><line stroke="#D5DDE8" x1="72" x2="712" y1="646" y2="646" /><text x="85.6" font-weight="bold" y="490.61">Model</text><text x="435.4" font-weight="bold" text-anchor="end" y="490.61">Precision</text><text x="570.9" font-weight="bold" text-anchor="end" y="490.61">Recall</text><text x="698.4" font-weight="bold" text-anchor="end" y="490.61">F1</text><text x="85.6" y="536.61">Dual-view CNN</text><text x="435.4" text-anchor="end" y="536.61">0.855</text><text x="570.9" text-anchor="end" y="536.61">0.922</text><text x="698.4" text-anchor="end" y="536.61">0.887</text><text x="85.6" y="582.61">Proposed CNN</text><text x="435.4" text-anchor="end" y="582.61">0.817</text><text x="570.9" text-anchor="end" y="582.61">0.873</text><text x="698.4" text-anchor="end" y="582.61">0.844</text><text x="85.6" y="628.61">BLS baseline</text><text x="435.4" text-anchor="end" y="628.61">0.615</text><text x="570.9" text-anchor="end" y="628.61">0.941</text><text x="698.4" text-anchor="end" y="628.61">0.744</text></g>
+  <g id="meaning" data-pptx-bounds="770 470 410.18 116.8" fill="#17202E" font-style="normal" text-anchor="start">
+    <text x="770" y="490.4" font-size="24" font-weight="bold">The second view helps</text>
+    <text x="770" y="519.8" font-size="20" font-weight="normal">It adds 0.03 to 0.11 to ROC-AUC over the<tspan x="770" dy="30">proposed CNN (95% interval), so the gain is</tspan><tspan x="770" dy="30">unlikely to be chance.</tspan></text>
+  </g>
+  <g id="footer" data-pptx-role="footer" data-pptx-bounds="72 676 1136 16.8" fill="#55627A" font-size="14" font-weight="normal" font-style="normal">
+    <text x="72" y="687.9" text-anchor="start">Exoplanet Finder</text>
+    <text x="1208" y="687.9" text-anchor="end">8</text>
+  </g>
+</svg>
