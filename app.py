@@ -3,6 +3,8 @@ Exoplanet Finder: the demo app (slide 9: ranked candidates + human-checkable evi
 
 Run:  python -m streamlit run app.py
 """
+import base64
+import html
 import json
 import os
 import sys
@@ -19,6 +21,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from data_utils import FEATURES, load_labelled, prep_X
+from fetch_lightcurves import make_views
 
 INK, MUTED, GRID = "#17202e", "#5a6678", "#e4e9f0"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"       # checked for colour-blind readers
@@ -37,6 +40,29 @@ h3 { font-size: 1.05rem !important }
 [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { max-width: 72ch }
 [data-testid="stMetricValue"] { font-size: 1.35rem }
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #5a6678 !important; opacity: 1 }
+
+/* the transit scene: the one rich element on each page */
+.scene { position: relative; overflow: hidden; border-radius: 12px; background: #0a1326; color: #eef3fb;
+         display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 300px }
+.scene img { width: 100%; height: 100%; min-height: 220px; max-height: 420px; object-fit: contain; display: block }
+.scene .say { padding: 24px 0 24px 28px; display: flex; flex-direction: column; justify-content: center; gap: 16px }
+.scene h2 { color: #fff; font-size: 1.5rem !important; font-weight: 600; margin: 0; padding: 0; line-height: 1.2 }
+.scene p { margin: 0; line-height: 1.45 }
+.scene .verdict { font-size: 1.125rem; font-weight: 600; margin-top: 4px }
+.scene .quiet { color: #b4c2d8 }
+.scene .meter { position: relative; height: 8px; border-radius: 4px; background: #263653; margin: 8px 0 24px }
+.scene .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #f7b52c }
+.scene .meter b { position: absolute; top: -4px; height: 16px; width: 2px; background: #eef3fb }
+.scene .meter span { position: absolute; top: 14px; font-size: .8125rem; font-weight: 400; color: #b4c2d8;
+                     white-space: nowrap }
+.scene dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px;
+            margin: 0 !important; padding: 0 !important }
+.scene dt { color: #b4c2d8; font-size: .875rem; font-weight: 400 }
+.scene dt, .scene dd { margin: 0 !important; padding: 0 !important }
+.scene dd { font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums }
+@media (max-width: 900px) { .scene { grid-template-columns: 1fr } .scene .say { padding: 24px 24px 0 } }
+/* this hint covers the number in narrow boxes; the page says it in words instead */
+[data-testid="InputInstructions"] { display: none }
 .st-key-list [data-testid="stElementToolbar"] { display: none }   /* it covered the filter buttons */
 ::selection { background: #cce3fd }
 </style>""")
@@ -61,7 +87,7 @@ def models():
 def data():
     cat = load_labelled()
     lc = pd.read_csv("data/lc_index.csv").merge(
-        cat[["kepid", "tce_plnt_num", "tce_time0bk", "tce_prad"]], on=["kepid", "tce_plnt_num"], how="left")
+        cat[["kepid", "tce_plnt_num", "tce_time0bk", "tce_prad", "tce_sradius", "tce_impact", "tce_steff"]], on=["kepid", "tce_plnt_num"], how="left")
     # only offer signals whose light-curve file is on this computer
     have = [os.path.exists(f"data/lightcurves/{k}_{n}.npz") for k, n in zip(lc.kepid, lc.tce_plnt_num)]
     with open("screenshots/metrics.json", encoding="utf-8") as f:
@@ -90,6 +116,65 @@ def scored(split):
     d = d.sort_values(DUAL, ascending=False).reset_index(drop=True)
     d.insert(0, "rank", d.index + 1)
     return d
+
+
+# ------------------------------------------------------------------ the transit scene
+def known(x):
+    return x is not None and pd.notna(x)
+
+
+def star_colour(kelvin):
+    """Roughly what the star would look like: cool stars are orange, hot ones blue-white."""
+    k = [3200, 4000, 5000, 5800, 6600, 8000]
+    rgb = np.array([[255, 160, 84], [255, 190, 124], [255, 217, 170], [255, 238, 214], [246, 244, 255], [208, 222, 255]])
+    return [int(np.interp(kelvin, k, rgb[:, c])) for c in range(3)]
+
+
+def sky(depth_ppm=0, radius=None, star_radius=None, impact=None, kelvin=None, planet=True):
+    """The planet in front of its star at the right relative size, as an <img> tag."""
+    if known(radius) and known(star_radius) and star_radius > 0:
+        size = radius * 0.009168 / star_radius                  # Earth radii to Sun radii
+    else:
+        size = np.sqrt(max(depth_ppm, 0) / 1e6)                 # the dip is the share of the disc covered
+    big = size > 1
+    size = float(np.clip(size, .006, 1))
+    R, cx, cy = 118, 165, 150
+    y = cy - min(float(impact) if known(impact) else 0, 1.0) * R
+    c = star_colour(kelvin if known(kelvin) else 5800)
+    edge = [int(v * f) for v, f in zip(c, (.78, .58, .42))]     # stars look darker towards the edge
+    disc = f"""<line x1="0" x2="330" y1="{y:.1f}" y2="{y:.1f}" stroke="#4a5d80"/>""" if planet else ""
+    dot = f"""<circle class="p" cx="{cx}" cy="{y:.1f}" r="{size * R:.2f}" fill="#0a1326"/>""" if planet else ""
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 300" width="660" height="600">
+<style>.p{{animation:cross 1.4s cubic-bezier(.16,1,.3,1) both}}@keyframes cross{{from{{transform:translateX(-190px)}}}}
+@media(prefers-reduced-motion:reduce){{.p{{animation:none}}}}</style>
+<defs><radialGradient id="g"><stop offset="0" stop-color="rgb{tuple(c)}"/><stop offset=".62" stop-color="rgb{tuple(c)}"/>
+<stop offset="1" stop-color="rgb{tuple(edge)}"/></radialGradient></defs>
+{disc}<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#g)"/>{dot}</svg>"""
+    alt = "Drawing of a planet passing in front of its star" if planet else "Drawing of a star"
+    return big, f'<img alt="{alt}" src="data:image/svg+xml;base64,{base64.b64encode(svg.encode()).decode()}">'
+
+
+def scene(title, score, limit, facts, picture, lines=(), kelvin=None):
+    """Verdict, score and facts beside the drawing."""
+    big, drawing = picture
+    verdict = "Looks like a planet" if score >= limit else "Likely a false alarm"
+    side = f"right:calc({100 - limit * 100:.1f}% + 0px)" if limit > .7 else f"left:{limit * 100:.1f}%"
+    rows = "".join(f"<div><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>" for k, v in facts)
+    extra = "".join(f'<p class="quiet">{html.escape(x)}</p>' for x in lines)
+    st.html(f"""<section class="scene"><div class="say">
+<div><h2>{html.escape(title)}</h2><p class="verdict">{verdict}</p>{extra}</div>
+<div><p>Planet score <strong>{score:.3f}</strong></p>
+<div class="meter"><i style="width:{score * 100:.1f}%"></i><b style="left:{limit * 100:.1f}%"></b>
+<span style="{side}">flagged from {limit:.2f}</span></div></div>
+<dl>{rows}</dl></div>{drawing}</section>""")
+    st.caption(("Drawing: the star's colour follows its temperature and the sizes are to scale." if known(kelvin) else
+                "Drawing: the sizes are to scale. The star's temperature isn't known, so it is drawn like the Sun.")
+               + (" The fitted object is bigger than its star, so it cannot be a planet. It is drawn at the star's size." if big else ""))
+
+
+def empty_scene(title, text):
+    st.html(f"""<section class="scene"><div class="say"><div><h2>{html.escape(title)}</h2>
+<p class="quiet" style="margin-top:8px">{html.escape(text)}</p></div></div>{sky(planet=False)[1]}</section>""")
 
 
 # ------------------------------------------------------------------ charts
@@ -197,26 +282,17 @@ def candidates():
 
 def evidence(r, hide, limits):
     z = load_lc(r.kepid, r.tce_plnt_num)
-    st.header(f"KIC {r.kepid}, signal {r.tce_plnt_num}", anchor=False)
-    with st.container(horizontal=True):
-        if r.flagged:
-            st.badge("Model: planet-like", icon=":material/check_circle:", color="blue")
-        else:
-            st.badge("Model: likely false alarm", icon=":material/cancel:", color="gray")
-        if not hide:
-            st.badge(f"NASA: {MEANING[r.av]}", icon=":material/verified:", color="gray")
-            if r.correct:
-                st.badge("Model agrees", icon=":material/done_all:", color="green")
-            else:
-                st.badge("Model is wrong here", icon=":material/error:", color="red")
+    lines = [] if hide else [f"NASA: {MEANING[r.av]}. " + ("The model agrees." if r.correct else "The model is wrong here.")]
+    scene(f"KIC {r.kepid}, signal {r.tce_plnt_num}", r[DUAL], limits[DUAL],
+          [("One orbit", f"{r.period:.2f} days"), ("Dip lasts", f"{r.duration:.1f} hours"),
+           ("Star dims by", f"{r.depth / 1e4:.3f}%"),
+           ("Size if a planet", f"{r.tce_prad:,.1f} × Earth" if known(r.tce_prad) else "unknown")],
+          sky(r.depth, r.tce_prad, r.tce_sradius, r.tce_impact, r.tce_steff), lines, r.tce_steff)
+    charts(z, r)
+    methods({m: r[m] for m in (DUAL, SLIDE5, BLS)}, limits)
 
-    f = st.columns(4)
-    f[0].metric("Orbit", f"{r.period:.2f} days")
-    f[1].metric("Dip", f"{r.depth:,.0f} ppm", help="Parts per million: 10,000 ppm means the star looks 1% dimmer.")
-    f[2].metric("Dip lasts", f"{r.duration:.1f} h")
-    f[3].metric("Size if a planet", f"{r.tce_prad:,.1f} × Earth" if pd.notna(r.tce_prad) else "unknown",
-                help="Radius from NASA's transit fit.")
 
+def charts(z, r):
     fold, time, views = st.tabs(["Folded dip", "Light curve", "What the CNN sees"])
     with fold:
         show(folded_chart(z, r), "fold")
@@ -230,20 +306,26 @@ def evidence(r, hide, limits):
         show(view_chart(z["local_view"], "Close-up of the dip (61 bins)"), "local")
         st.caption("The dual-view CNN reads both curves. The slide-5 CNN reads only the first.")
 
+
+def methods(score, limits):
     st.subheader("How each method scored it", anchor=False)
-    st.dataframe(pd.DataFrame([{"Method": NAME[m], "Score": f"{r[m]:.3f}" if m != BLS else f"{r[m]:.1f}",
+    st.dataframe(pd.DataFrame([{"Method": NAME[m], "Score": f"{score[m]:.3f}" if m != BLS else f"{score[m]:.1f}",
                                 "Needed to flag": f"{limits[m]:.3f}" if m != BLS else f"{limits[m]:.1f}",
-                                "Decision": "Planet-like" if r[m] >= limits[m] else "Likely false alarm"}
+                                "Decision": "Looks like a planet" if score[m] >= limits[m] else "Likely a false alarm"}
                                for m in (DUAL, SLIDE5, BLS)]), hide_index=True)
     st.caption("CNN scores run from 0 to 1. The BLS score is a signal-to-noise ratio. "
                "The cut-offs were chosen on the validation stars.")
 
 
-# ------------------------------------------------------------------ page 2: catalogue model
+# ------------------------------------------------------------------ page 2: check your data
 FIELDS = [("tce_period", "Orbit (days)", "%.3f"), ("tce_depth", "Dip depth (ppm)", "%.1f"),
           ("tce_duration", "Dip duration (hours)", "%.2f"), ("tce_model_snr", "Signal-to-noise ratio", "%.1f"),
           ("tce_prad", "Planet radius (× Earth)", "%.2f"), ("tce_impact", "Impact parameter (0 = central)", "%.3f"),
           ("tce_steff", "Star temperature (K)", "%.0f"), ("tce_sradius", "Star radius (× Sun)", "%.3f")]
+EXAMPLE = dict(period=96.915, t0=187.09, duration=6.161)       # KIC 9651234
+JUPITER = dict(tce_period=4.2, tce_depth=10000, tce_duration=3, tce_model_snr=300, tce_prad=11, tce_impact=.2,
+               tce_steff=5800, tce_sradius=1)
+NEEDED = ["tce_period", "tce_depth", "tce_duration"]
 
 
 def mlp_score(row):
@@ -256,39 +338,179 @@ def mlp_score(row):
     return float(mlp(X, training=False)[0, 0])       # one row: much quicker than predict()
 
 
-def what_if():
+def check():
+    st.title("Check your own data")
+    how = st.segmented_control("What do you have?", ["Measurements", "A light curve file"], default="Measurements",
+                               key="how") or "Measurements"
+    (check_measurements if how == "Measurements" else check_file)()
+
+
+def check_measurements():
     cat = data()[1]
-    st.title("What makes a signal look like a planet?")
-    st.markdown("This model reads NASA's measurements instead of the light curve. Start from a real signal, "
-                "change a value, and see how the score moves.")
-    left, right = st.columns([8, 5], gap="large")
+    left, right = st.columns([5, 8], gap="large")
     with left:
-        pick = st.selectbox("Start from", cat.index[:3000], index=int(np.argmax(cat.label.values[:3000])),
-                            format_func=lambda k: f"KIC {cat.kepid[k]}, signal {cat.tce_plnt_num[k]} "
-                                                  f"({MEANING[cat.av_training_set[k]]})")
-        original = cat.loc[[pick], FEATURES]
-        row = original.copy().astype(float)
+        pick = st.selectbox("Start from", [-1, -2, *cat.index[:3000]],
+                            format_func=lambda k: "Blank, I'll type my own values" if k == -1 else
+                            "Example: a Jupiter-size planet" if k == -2 else
+                            f"KIC {cat.kepid[k]}, signal {cat.tce_plnt_num[k]} ({MEANING[cat.av_training_set[k]]})")
+        blank = pick < 0
+        original = (pd.DataFrame([{f: JUPITER.get(f, np.nan) if pick == -2 else np.nan for f in FEATURES}]) if blank else cat.loc[[pick], FEATURES]).astype(float)
+        row = original.copy()
         cols = st.columns(2)
         for j, (f, label, fmt) in enumerate(FIELDS):
             real = original[f].iloc[0]
-            start = float(real) if pd.notna(real) else 0.0
-            value = cols[j % 2].number_input(label, value=start, format=fmt, key=f"{f}-{pick}",
-                                             help=None if pd.notna(real) else "Missing in the catalogue.")
-            if value != start:                   # untouched missing values stay missing
+            value = cols[j % 2].number_input(label + (" *" if f in NEEDED else ""), min_value=0.0, format=fmt,
+                                             value=float(max(real, 0)) if pd.notna(real) else None, key=f"{f}-{pick}",
+                                             placeholder="Required" if f in NEEDED else "Optional")
+            if value is None:
+                row[f] = np.nan
+            elif pd.isna(real) or value != max(real, 0):         # untouched values stay exactly as they were
                 row[f] = value
-    before, now = mlp_score(original.astype(float)), mlp_score(row)
+        st.caption("Press Enter after typing a value. 10,000 ppm means the star looks 1% dimmer. Fields marked * are required.")
+    v = row.iloc[0]
     with right:
-        st.metric("Planet score (0 to 1)", f"{now:.3f}", border=True,
-                  delta=f"{now - before:+.3f} from the real signal" if abs(now - before) >= .0005 else None)
-        st.progress(now)
-        if now >= .5:
-            st.badge("Planet-like", icon=":material/check_circle:", color="blue")
+        missing = [label for f, label, _ in FIELDS if f in NEEDED and not (pd.notna(v[f]) and v[f] > 0)]
+        if missing:
+            empty_scene("No score yet", "Enter " + ", ".join(m.lower() for m in missing) + ". "
+                        "No numbers at hand? Choose the example or a real signal under Start from.")
+            return
+        if v.tce_duration / 24 >= v.tce_period:
+            st.error("The dip can't last longer than the orbit. Check the orbit (days) and the duration (hours).",
+                     icon=":material/error:")
+            return
+        score = mlp_score(row)
+        lines = []
+        if not blank:
+            lines.append(f"NASA calls the original signal a {MEANING[cat.av_training_set[pick]]}.")
+            change = score - mlp_score(original)
+            if abs(change) >= .0005:
+                lines.append(f"Your changes moved the score by {change:+.3f}.")
+        scene("Your signal" if blank else f"KIC {cat.kepid[pick]}, signal {cat.tce_plnt_num[pick]}", score, .5,
+              [("One orbit", f"{v.tce_period:,.2f} days"), ("Dip lasts", f"{v.tce_duration:.1f} hours"),
+               ("Star dims by", f"{v.tce_depth / 1e4:.3f}%"),
+               ("Size if a planet", f"{v.tce_prad:,.1f} × Earth" if known(v.tce_prad) else "not given")],
+              sky(v.tce_depth, v.tce_prad, v.tce_sradius, v.tce_impact, v.tce_steff), lines, v.tce_steff)
+        odd = [label for f, label, _ in FIELDS if pd.notna(v[f])
+               and not cat[f].quantile(.005) <= v[f] <= cat[f].quantile(.995)]
+        if odd:
+            st.warning("Far outside what the model learned from, so don't trust this score: " + ", ".join(odd) + ".",
+                       icon=":material/warning:")
+        if blank:
+            st.markdown(f"You gave {sum(pd.notna(v[f]) for f, _, _ in FIELDS)} of 8 values. The model fills blanks with "
+                        "typical ones, so more values give a better answer.")
+            st.caption("Ranking quality (ROC-AUC) on test stars: 0.973 with all 21 NASA values, 0.951 with these eight, "
+                       "0.878 with only the three required ones.")
         else:
-            st.badge("Likely false alarm", icon=":material/cancel:", color="gray")
-        st.markdown(f"NASA calls the original signal a **{MEANING[cat.av_training_set[pick]]}**. "
-                    "The model flags a planet from 0.5 upwards.")
-        st.caption("The model uses 21 values. The 13 not shown here, such as measurement errors, keep their original "
-                   "values. The list may include signals the model was trained on.")
+            st.caption("The other 13 of the model's 21 inputs, such as measurement errors, keep this signal's real "
+                       "values. The model may have been trained on this signal.")
+
+
+def read_light_curve(file):
+    """Time (days) and brightness from a CSV/text table or a Kepler FITS file."""
+    if file.name.lower().endswith((".fits", ".fit")):
+        from astropy.io import fits
+        with fits.open(file) as h:
+            d = h[1].data
+            names = {c.upper(): c for c in d.columns.names}
+            flux = next((names[c] for c in ("PDCSAP_FLUX", "SAP_FLUX", "FLUX") if c in names), None)
+            if "TIME" not in names or flux is None:
+                raise ValueError("This FITS file has no TIME and FLUX columns.")
+            t, f = np.array(d[names["TIME"]], float), np.array(d[flux], float)
+            good = np.array(d[names["SAP_QUALITY"]]) == 0 if "SAP_QUALITY" in names else np.ones(len(t), bool)
+            t, f = t[good], f[good]
+    else:
+        table = pd.read_csv(file, sep=None, engine="python", comment="#")
+        cols = {str(c).strip().lower(): c for c in table.columns}
+        time = next((cols[c] for c in cols if c in ("time", "t", "bjd", "bkjd", "btjd", "date")), None)
+        flux = next((cols[c] for c in ("pdcsap_flux", "flux", "sap_flux", "brightness", "f") if c in cols), None)
+        if time is None or flux is None:
+            raise ValueError("The file needs a column named time (in days) and one named flux.")
+        t, f = (pd.to_numeric(table[c], errors="coerce").to_numpy(float) for c in (time, flux))
+    good = np.isfinite(t) & np.isfinite(f)
+    t, f = t[good], f[good]
+    if len(t) < 100:
+        raise ValueError(f"Only {len(t)} usable readings were found. At least 100 are needed.")
+    if np.median(f) <= 0:
+        raise ValueError("The flux values must be positive brightness readings, not magnitudes or differences.")
+    order = np.argsort(t)
+    t, f = t[order], f[order] / np.median(f)
+    step = np.median(np.diff(t))
+    if step < 0.014:                             # faster than Kepler's 29.4 minutes: average to match
+        slot = np.floor((t - t[0]) / 0.0204).astype(int)
+        g = pd.DataFrame({"s": slot, "t": t, "f": f}).groupby("s").mean()
+        t, f = g.t.to_numpy(), g.f.to_numpy()
+    return t, f
+
+
+def check_file():
+    left, right = st.columns([5, 8], gap="large")
+    with left:
+        file = st.file_uploader("Light curve", type=["csv", "txt", "tsv", "fits"],
+                                help="A table with a time column (days) and a flux column, or a Kepler FITS file.")
+        sample = st.toggle("Use the example file", disabled=file is not None, help="A real Kepler star from our test set, KIC 9651234.")
+        with open("data/example_light_curve.csv", "rb") as f:
+            st.download_button("Download the example", f.read(), "example_light_curve.csv", "text/csv",
+                               icon=":material/download:")
+        sample = sample and file is None          # an uploaded file always wins
+        eg = EXAMPLE if sample else {}
+        k = "eg" if sample else "own"
+        period = st.number_input("Orbit (days) *", min_value=0.0, value=eg.get("period"), format="%.5f", key=f"p-{k}")
+        t0 = st.number_input("Middle of any one dip (days) *", value=eg.get("t0"), format="%.4f", key=f"t-{k}",
+                             help="On the same clock as the file's time column.")
+        dur = st.number_input("Dip duration (hours) *", min_value=0.0, value=eg.get("duration"), format="%.2f", key=f"d-{k}")
+        st.caption("Press Enter after typing a value. The file stays on this computer.")
+    with right:
+        if not (file or sample):
+            empty_scene("No light curve yet", "Upload a CSV with a time column (days) and a flux column, or a Kepler FITS "
+                        "file. To see how it works, switch on the example file.")
+            return
+        try:
+            if sample:
+                with open("data/example_light_curve.csv", "rb") as f:
+                    t, f_ = read_light_curve(f)
+            else:
+                t, f_ = read_light_curve(file)
+        except ValueError as e:
+            st.error(str(e), icon=":material/error:")
+            return
+        except Exception:
+            st.error("This file could not be read. Save it as a CSV with two columns, time and flux.", icon=":material/error:")
+            return
+        if not period or t0 is None or not dur:
+            st.info(f"Read {len(t):,} readings over {t[-1] - t[0]:.0f} days. Now enter the orbit, the middle of one dip "
+                    "and the dip duration.", icon=":material/edit:")
+            return
+        if dur / 24 >= period / 2:
+            st.error("The dip must last less than half an orbit. Check the orbit (days) and the duration (hours).",
+                     icon=":material/error:")
+            return
+        phase = np.abs((t - t0 + period / 2) % period - period / 2)
+        if (phase < dur / 48).sum() < 3:
+            st.error("The file has almost no readings at the times these dips should happen. "
+                     "Check the orbit and the middle of the dip.", icon=":material/error:")
+            return
+        try:
+            z = make_views(t, f_, period, t0, dur / 24)
+        except RuntimeError:
+            st.error("There are too few readings around the dip to judge it.", icon=":material/error:")
+            return
+        dual, slide5, _, _ = models()
+        g, l = z["global_view"][None, :, None], z["local_view"][None, :, None]
+        score = {DUAL: float(dual([g, l], training=False)[0, 0]), SLIDE5: float(slide5(g, training=False)[0, 0]),
+                 BLS: float(z["bls_snr"])}
+        limits, depth = data()[2]["lightcurve"]["threshold"], float(z["bls_depth"]) * 1e6
+        dips = len(np.unique(np.round((t[phase < dur / 48] - t0) / period)))
+        scene("Example: KIC 9651234" if sample else "Your light curve", score[DUAL], limits[DUAL],
+              [("One orbit", f"{period:.2f} days"), ("Dip lasts", f"{dur:.1f} hours"),
+               ("Star dims by", f"{depth / 1e4:.3f}%"), ("Dips in the file", str(dips))], sky(depth))
+        if depth <= 0:
+            st.warning("There is no dip at these times, so the score means little. Check the orbit and the middle of the dip.",
+                       icon=":material/warning:")
+        elif dips < 3:
+            st.warning("Fewer than three dips were recorded. The CNN learned from about a year of data per star, so treat "
+                       "this score with care.", icon=":material/warning:")
+        charts(z, pd.Series(dict(period=period, duration=dur, tce_time0bk=t0)))
+        methods(score, limits)
 
 
 # ------------------------------------------------------------------ page 3: results
@@ -347,10 +569,20 @@ def results():
 
 
 # ------------------------------------------------------------------ page 4: method
-def method():
+def intro():
     st.title("How the exoplanet finder works")
     st.markdown("When a planet passes in front of its star, the star looks slightly dimmer. The dip repeats once "
                 "per orbit. Eclipsing stars and noise can cause similar dips, and the models learn to tell them apart.")
+    st.markdown("The drawing shows a Jupiter-size planet and a Sun-like star, to scale. The planet hides 1% of the star's "
+                "light. An Earth would hide less than 0.01%.")
+
+
+def method():
+    a, b = st.columns([8, 5], gap="large", vertical_alignment="center")
+    with a:
+        intro()
+    with b:
+        st.html(f'<section class="scene" style="display:block;min-height:0">{sky(10000, impact=.25)[1]}</section>')
     a, b = st.columns(2, gap="large")
     with a:
         st.header("From starlight to a score", anchor=False)
@@ -382,7 +614,7 @@ def method():
 
 
 st.navigation([st.Page(candidates, title="Candidates", icon=":material/format_list_numbered:", default=True),
-               st.Page(what_if, title="Try values", icon=":material/tune:", url_path="try-values"),
+               st.Page(check, title="Check your data", icon=":material/upload_file:", url_path="check"),
                st.Page(results, title="Results", icon=":material/bar_chart:", url_path="results"),
                st.Page(method, title="How it works", icon=":material/info:", url_path="how-it-works")],
               position="top").run()

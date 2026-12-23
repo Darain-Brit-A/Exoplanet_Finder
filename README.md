@@ -46,7 +46,7 @@ The first start can take up to a minute while TensorFlow loads. After that, page
 | Page | What it shows |
 |---|---|
 | Candidates | Signals ranked by the dual-view CNN. Pick one to see its light curve, scores and NASA label |
-| Try values | Change a signal's measurements and watch the MLP score move |
+| Check your data | Type a signal's measurements (scored by the MLP) or upload a light curve as CSV or FITS (cleaned, folded and scored by both CNNs). `data/example_light_curve.csv` is a file to try |
 | Results | False alarms, ROC-AUC with intervals, and all metrics |
 | How it works | The method, the fairness checks and the limits |
 

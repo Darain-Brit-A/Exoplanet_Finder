@@ -129,12 +129,8 @@ def normalise(view):
     return v / depth if depth > 0 else v
 
 
-def process_tce(row, tmpdir):
-    out_path = os.path.join(OUT, f"{int(row.kepid)}_{int(row.tce_plnt_num)}.npz")
-    if os.path.exists(out_path):
-        return out_path
-    t, f = load_star(row.kepid, tmpdir)
-    period, t0, dur = row.tce_period, row.tce_time0bk, row.tce_duration / 24.0
+def make_views(t, f, period, t0, dur):
+    """Everything the models and charts need from one light curve (all times in days)."""
     t, flat, phase = preprocess(t, f, period, t0, dur)
     # 4. windows: global (full orbit) and local (around transit)
     gview = normalise(bin_view(phase, flat, -0.5 * period, 0.5 * period, GLOBAL_BINS))
@@ -147,12 +143,19 @@ def process_tce(row, tmpdir):
     bls_snr = depth / depth_err if depth_err > 0 else 0.0
     odd, even = stats["depth_odd"][0], stats["depth_even"][0]
     # a raw strip of the flattened light curve for "human-checkable evidence"
-    np.savez_compressed(
-        out_path, global_view=gview.astype(np.float32), local_view=lview.astype(np.float32),
+    return dict(
+        global_view=gview.astype(np.float32), local_view=lview.astype(np.float32),
         bls_snr=np.float32(bls_snr), bls_depth=np.float32(depth),
         odd_even=np.float32(abs(odd - even) / max(depth_err, 1e-9)),
         raw_t=t[:3000].astype(np.float32), raw_f=flat[:3000].astype(np.float32),
         phase=phase.astype(np.float32), flux=flat.astype(np.float32))
+
+
+def process_tce(row, tmpdir):
+    out_path = os.path.join(OUT, f"{int(row.kepid)}_{int(row.tce_plnt_num)}.npz")
+    if not os.path.exists(out_path):
+        t, f = load_star(row.kepid, tmpdir)
+        np.savez_compressed(out_path, **make_views(t, f, row.tce_period, row.tce_time0bk, row.tce_duration / 24.0))
     return out_path
 
 
