@@ -17,6 +17,9 @@ exoplanet_results.zip
 # most light curves are downloaded by src/fetch_lightcurves.py (150 MB)
 data/lightcurves/
 
+# models trained again by model_training.py
+models/retrained/
+
 # out-of-fold scores, rebuilt by src/final_model.py compare
 data/cv_scores.csv
 

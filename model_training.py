@@ -14,7 +14,7 @@ from xgboost import XGBClassifier
 SEED = 42
 keras.utils.set_random_seed(SEED)               # Python, NumPy and TensorFlow
 tf.config.experimental.enable_op_determinism()
-os.makedirs('models', exist_ok=True)
+os.makedirs('models/retrained', exist_ok=True)   # the app uses models/
 
 # ---------------- features ----------------
 FEATURES = ['tce_period', 'tce_period_err', 'tce_time0bk_err',
@@ -86,7 +86,7 @@ callbacks = [
 ]
 hist_mlp = mlp.fit(Xtr, ytr, validation_data=(Xva, yva), epochs=150,
                    batch_size=128, class_weight=cw, callbacks=callbacks, verbose=2)
-mlp.save('models/tce_mlp.keras')
+mlp.save('models/retrained/tce_mlp.keras')
 
 # ---------------- classical baselines ----------------
 baselines = {
@@ -189,9 +189,9 @@ def compile_fit(model, X_train, y_train, X_val, y_val, epochs=80):
 cnnA = cnn_simple()
 cnnA.summary()
 hist_A = compile_fit(cnnA, Gtr, ytr_lc, Gva, yva_lc)
-cnnA.save('models/cnn_slide5.keras')
+cnnA.save('models/retrained/cnn_slide5.keras')
 
 cnnB = cnn_dual()
 cnnB.summary()
 hist_B = compile_fit(cnnB, [Gtr, Ltr], ytr_lc, [Gva, Lva], yva_lc)
-cnnB.save('models/cnn_dual_view.keras')
+cnnB.save('models/retrained/cnn_dual_view.keras')

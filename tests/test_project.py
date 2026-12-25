@@ -3,6 +3,7 @@ import ast
 import io
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -62,6 +63,25 @@ def test_a_failed_download_leaves_no_file(tmp_path, monkeypatch):
     with pytest.raises(KeyboardInterrupt):
         fl.process_tce(row, str(tmp_path))
     assert not (tmp_path / "1_1.npz").exists()
+
+
+def test_full_julian_dates_keep_their_precision():
+    t, f = star()
+    z = fl.make_views(t + 2458000, f, 5.0, 2458002.0, 0.15)
+    assert np.diff(z["raw_t"]).min() == pytest.approx(0.0204, rel=.01)
+
+
+def test_a_file_without_noise_keeps_its_dip():
+    t, _ = star()
+    f = np.where(np.abs((t - 2 + 2.5) % 5 - 2.5) < .075, .99, 1.0)      # e.g. typed by hand or rounded
+    assert fl.make_views(t, f, 5.0, 2.0, 0.15)["bls_depth"] == pytest.approx(.01, rel=.05)
+    assert find_dip(t, f)[0] == pytest.approx(5.0, rel=.005)
+
+
+def test_training_script_leaves_the_published_models_alone():
+    code = open("model_training.py", encoding="utf-8").read()
+    saved = re.findall(r"\.save\('([^']+)'\)", code)
+    assert len(saved) == 3 and all(p.startswith("models/retrained/") for p in saved)
 
 
 # ---------------------------------------------------------------- dip search
@@ -175,6 +195,56 @@ def test_app_refuses_time_in_seconds():
     file.name = "seconds.csv"
     with pytest.raises(ValueError, match="days"):
         app_code()["read_light_curve"](file)
+
+
+def upload(data, name):
+    file = io.BytesIO(data)
+    file.name = name
+    return file
+
+
+def fits_file(time, flux, form="D"):
+    from astropy.io import fits
+    out = io.BytesIO()
+    fits.HDUList([fits.PrimaryHDU(), fits.BinTableHDU.from_columns(
+        [fits.Column("TIME", form, array=time), fits.Column("FLUX", "D", array=flux)])]).writeto(out)
+    return out.getvalue()
+
+
+def test_app_reads_every_common_file_format():
+    t, f = star()
+    table, read = pd.DataFrame({"time": t, "flux": f}), app_code()["read_light_curve"]
+    files = [upload(b"# a comment\n" + table.to_csv(index=False, sep=sep).encode(), "a.csv") for sep in ",;\t "]
+    for file in [*files, upload(fits_file(t, f), "a.fits")]:
+        time, flux = read(file)
+        assert np.allclose(time, t) and np.allclose(flux, f / np.median(f))
+
+
+def test_app_refuses_files_that_would_freeze_it():
+    """Small files that used to hang the app or fill the memory."""
+    t, f = star()
+    gaps = pd.DataFrame({"time": np.concatenate([t, t + 3e5]), "flux": np.concatenate([f, f])}).to_csv(index=False)
+    lists = np.empty(2, object)
+    lists[0], lists[1] = np.zeros(1000), np.zeros(1)
+    for file, why in [(upload(b',"a' * 20000 + b"\n1,2\n", "a.csv"), "first line"),
+                      (upload(gaps.encode(), "a.csv"), "4,000 days"),
+                      (upload(fits_file(lists, np.ones(2), "PD()"), "a.fits"), "one number per row")]:
+        assert why in app_code()["open_light_curve"](file)[2]
+
+
+def test_app_refuses_an_impossible_orbit():
+    app = run_app("check")
+    app.segmented_control(key="how").set_value("A light curve file").run()
+    app.toggle[0].set_value(True).run()
+    app.number_input(key="d-eg").set_value(1e-6).run()
+    app.number_input(key="p-eg").set_value(1e-6).run()
+    assert not app.exception and "at least" in app.error[0].value
+
+
+def test_only_this_computer_can_open_the_app():
+    import tomllib
+    with open(".streamlit/config.toml", "rb") as f:
+        assert tomllib.load(f)["server"]["address"] == "localhost"
 
 
 def run_app(page):

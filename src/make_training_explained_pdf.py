@@ -93,7 +93,7 @@ S.append(slide("OVERVIEW", "What the training code does", f"""
 <div class="stats">
  <div class="stat"><b>15,737</b><span>labelled Kepler signals<br>train the MLP</span></div>
  <div class="stat"><b>1,400</b><span>real light curves<br>train the CNNs</span></div>
- <div class="stat"><b>3</b><span>deep models saved<br>to <code>models/</code></span></div>
+ <div class="stat"><b>3</b><span>deep models saved<br>to <code>models/retrained/</code></span></div>
  <div class="stat amber"><b>{C(CB)}</b><span>test ROC-AUC of the<br>dual-view CNN</span></div>
 </div>""", 2))
 
@@ -109,7 +109,7 @@ S.append(slide("STEP 01 · SETUP", "Libraries and reproducibility", f"""
 <tr><td>LogReg, RandomForest, XGBoost</td><td>classical models to compare against</td></tr>
 </table>
 <div class="note"><b>SEED = 42</b> fixes the random choices: the split, weight initialisation and dropout. Lines 15–16 also make TensorFlow deterministic, so a rerun on the same kind of machine gives the same models. A different machine or library version can shift the numbers slightly.</div>
-<p class="small">Line {L("os.makedirs")} creates the <code>models/</code> folder where the trained networks are saved.</p>
+<p class="small">Line {L("os.makedirs")} creates the <code>models/retrained/</code> folder where the trained networks are saved. The app keeps using the published models in <code>models/</code>.</p>
 </div></div>""", 3))
 
 # 4 — features ------------------------------------------------------------------------
@@ -255,7 +255,7 @@ S.append(slide("STEP 06 · TRAINING", "Training both CNNs", f"""
 <div class="mini"><b><code>compile_fit()</code></b><br>the same Adam + BCE + early-stopping recipe as the MLP, with batch size 32 and up to 80 epochs.</div>
 <div class="mini amberb"><b><code>return model.fit(...)</code></b><br>returns the training history used for the curves above. Without <code>return</code> you get the <i>'NoneType' has no attribute 'history'</i> error.</div>
 <div class="mini"><b>Model A</b> gets one input: <code>Gtr</code>.<br><b>Model B</b> gets a list: <code>[Gtr, Ltr]</code>.</div>
-<div class="mini"><b><code>.save()</code></b> writes <code>.keras</code> files, which the evaluation code and the Streamlit app load later.</div>
+<div class="mini"><b><code>.save()</code></b> writes <code>.keras</code> files. The app doesn't use them: it loads the published models, trained the same way in Colab.</div>
 </div></div></div>""", 14))
 
 # 15 — results ----------------------------------------------------------------------

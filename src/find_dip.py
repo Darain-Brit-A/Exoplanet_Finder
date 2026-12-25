@@ -19,7 +19,7 @@ def flatten(t, f, window=2.0, edge=1.0):
     starts = np.r_[t[0], t[1:][np.diff(t) > .7]]
     ends = np.r_[t[:-1][np.diff(t) > .7], t[-1]]
     piece = np.searchsorted(starts, t, side="right") - 1
-    keep = (t - starts[piece] > edge) & (ends[piece] - t > edge / 2) & (flat < np.median(flat) + 5 * noise)
+    keep = (t - starts[piece] > edge) & (ends[piece] - t > edge / 2) & (flat <= np.median(flat) + 5 * noise)
     return t[keep], flat[keep], max(noise, 1e-9)
 
 

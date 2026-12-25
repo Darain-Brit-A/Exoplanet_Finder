@@ -37,6 +37,8 @@ At the share of planets in NASA's labelled list (23 %), the final model's precis
 
 **Catalogue features (15,737 labelled signals):** ROC-AUC 0.973 for the MLP, 0.973 for XGBoost, 0.970 for Random Forest, 0.940 for Logistic Regression.
 
+**Where the labels come from:** planet candidates and many false positives were judged by NASA's review team, and the rest came from tests such as matching known eclipsing binaries ([Catanzarite 2015](https://exoplanetarchive.ipac.caltech.edu/docs/KSCI-19091-001.pdf), section 6). None of the rules described there uses duration ÷ orbit. One does use planet radius, which the catalogue models read: 135 candidates larger than 25 Earths were relabelled as false positives. Without signals that large, the MLP's ROC-AUC is 0.971 instead of 0.973. Some false positives were found by a poor match to a transit shape, which may make them easier for any model. Shallue & Vanderburg (2018) also found a few wrong labels.
+
 The scores rank candidates for checking. They do not confirm planets.
 
 ## Files
@@ -47,7 +49,7 @@ The scores rank candidates for checking. They do not confirm planets.
 | `model_training.py` | Feature preparation and training of the original models |
 | `src/final_model.py`, `src/evidence.py` | The final model: design comparison, training, results, and the measurements it uses |
 | `src/fair_checks.py` | The simple rules, the repeated trainings and the short-recording test |
-| `app.py`, `.streamlit/config.toml` | Streamlit frontend and its colours |
+| `app.py`, `.streamlit/config.toml`, `static/` | Streamlit frontend, its colours and its font (Instrument Sans, free licence included) |
 | `Exoplanet_Finder_Code.pdf` | Printable listing of the notebook code and `app.py` |
 | `Model_Training_Code.pdf` | Printable listing of `model_training.py` |
 | `Model_Training_Explained.pdf` | Slide-style explanation of `model_training.py` |
@@ -68,6 +70,8 @@ python -m streamlit run app.py
 ```
 
 The first start can take up to a minute while TensorFlow loads. After that, pages open in about a second. Restart the app after changing its code.
+
+Only this computer can open the app, because it has no login. To show it on another device on a network you trust, add `--server.address 0.0.0.0` to the command.
 
 | Page | What it shows |
 |---|---|
@@ -99,7 +103,7 @@ Tested with Python 3.14. `requirements-tested.txt` lists the exact versions; use
 
 In Google Colab: upload the notebook, upload `q1_q17_dr24_tce_2026.11.22_04.41.55.csv` in the Files panel, then *Runtime > Run all*. It takes roughly 15 minutes on a CPU runtime. The labels and light curves are downloaded from NASA by the notebook.
 
-`model_training.py` needs the processed light curves in `data/lightcurves/`. The repository has all the test stars but only part of the training and validation stars. The script stops if any are missing. To download the rest from NASA (about an hour):
+`model_training.py` needs the processed light curves in `data/lightcurves/`. The repository has all the test stars but only part of the training and validation stars. The script stops if any are missing. It saves its models in `models/retrained/`, so the published ones that the app uses stay as they are. To download the rest from NASA (about an hour):
 
 ```powershell
 python src/fetch_lightcurves.py --n-per-class 700 --workers 16

@@ -94,7 +94,7 @@ def preprocess(t, f, period, t0, dur_days):
     # 1. remove upward outliers (flares, cosmic rays) with a robust sigma clip
     med = np.median(f)
     mad = 1.4826 * np.median(np.abs(f - med))
-    keep = f < med + 5 * mad
+    keep = f <= med + 5 * mad                    # <= so that noise-free readings stay
     t, f, phase, in_transit = t[keep], f[keep], phase[keep], in_transit[keep]
     # 2. flatten long-term trend with a running median, ignoring in-transit points
     win = 145                                   # ~3 days of 29.4-min cadences
@@ -148,7 +148,7 @@ def make_views(t, f, period, t0, dur):
         global_view=gview.astype(np.float32), local_view=lview.astype(np.float32),
         bls_snr=np.float32(bls_snr), bls_depth=np.float32(depth),
         odd_even=np.float32(abs(odd - even) / max(depth_err, 1e-9)),
-        raw_t=t[:3000].astype(np.float32), raw_f=flat[:3000].astype(np.float32),
+        raw_t=t[:3000], raw_f=flat[:3000].astype(np.float32),    # raw_t: float32 is too coarse for full Julian dates
         phase=phase.astype(np.float32), flux=flat.astype(np.float32))
 
 

@@ -26,56 +26,77 @@ from fetch_lightcurves import make_views
 from find_dip import find_dip
 
 INK, MUTED, GRID = "#17202e", "#5a6678", "#e4e9f0"
-BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"       # checked for colour-blind readers
+BLUE, ORANGE = "#1b64be", "#e8622a"                       # for / against a planet; checked for colour-blind readers
+NIGHT, STARLIGHT, QUIET = "#0a1326", "#f7b52c", "#93a3b8"
+FONT = "Instrument Sans, Segoe UI, sans-serif"
 FINAL, DUAL, SLIDE5, BLS = "Final model", "CNN – dual view", "CNN – slide 5", "BLS SNR (baseline)"
-COLOUR = {FINAL: "#7a3fc4", DUAL: BLUE, SLIDE5: ORANGE, BLS: AQUA}
 NAME = {FINAL: "Final model", DUAL: "Dual-view CNN", SLIDE5: "Slide-5 CNN", BLS: "BLS signal strength"}
 RULE, SIMPLE = "Duration / orbit (one number)", "Logistic regression (11 measurements)"    # see src/fair_checks.py
 NAME.update({RULE: "Duration ÷ orbit, no training", SIMPLE: "Simple model"})
-COLOUR.update({RULE: "#a3aebd", SIMPLE: "#66758a"})
+SHORT_LABEL = {"PC": "Candidate", "AFP": "False positive", "NTP": "Noise"}
 MEANING = {"PC": "planet candidate", "AFP": "astrophysical false positive", "NTP": "noise, not a transit"}
 SPLITS = {"Test stars": "test", "Validation stars": "val", "Training stars": "train"}
 
 st.set_page_config(page_title="Exoplanet Finder", page_icon=":material/planet:", layout="wide")
 st.html("""<style>
-.block-container { max-width: 1320px; padding-top: 4.5rem; padding-bottom: 3rem }
-h1 { font-size: 2rem !important; letter-spacing: -.015em; text-wrap: balance; padding-bottom: .25rem !important }
-h2 { font-size: 1.35rem !important; text-wrap: balance }
-h3 { font-size: 1.05rem !important }
-[data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { max-width: 72ch }
-[data-testid="stMetricValue"] { font-size: 1.35rem }
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: #5a6678 !important; opacity: 1 }
-
-/* the transit scene: the one rich element on each page */
-.scene { position: relative; overflow: hidden; border-radius: 12px; background: #0a1326; color: #eef3fb;
-         display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 300px }
-.scene img { width: 100%; height: 100%; min-height: 220px; max-height: 420px; object-fit: contain; display: block }
-.scene .say { padding: 24px 0 24px 28px; display: flex; flex-direction: column; justify-content: center; gap: 16px }
-.scene h2 { color: #fff; font-size: 1.5rem !important; font-weight: 600; margin: 0; padding: 0; line-height: 1.2 }
-.scene p { margin: 0; line-height: 1.45 }
-.scene .verdict { font-size: 1.125rem; font-weight: 600; margin-top: 4px }
-.scene .quiet { color: #b4c2d8 }
-.scene .meter { position: relative; height: 8px; border-radius: 4px; background: #263653; margin: 8px 0 24px }
-.scene .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #f7b52c }
-.scene .meter b { position: absolute; top: -4px; height: 16px; width: 2px; background: #eef3fb }
-.scene .meter span { position: absolute; top: 14px; font-size: .8125rem; font-weight: 400; color: #b4c2d8;
-                     white-space: nowrap }
-.scene dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px;
-            margin: 0 !important; padding: 0 !important }
-.scene dt { color: #b4c2d8; font-size: .875rem; font-weight: 400 }
-.scene dt, .scene dd { margin: 0 !important; padding: 0 !important }
-.scene dd { font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums }
-@media (max-width: 900px) { .scene { grid-template-columns: 1fr } .scene .say { padding: 24px 24px 0 } }
-/* this hint covers the number in narrow boxes; the page says it in words instead */
-[data-testid="InputInstructions"] { display: none }
-.st-key-list [data-testid="stElementToolbar"] { display: none }   /* it covered the filter buttons */
+:root { --night: #0a1326; --night-2: #1d2b47; --on-night: #eef3fb; --on-night-2: #b4c2d8; --star: #f7b52c;
+        --ink-2: #5a6678; --line: #d5dde8; --blue: #1b64be }
+html, body { overflow-x: clip }
+.block-container { max-width: 1360px; padding: 5.25rem 2.5rem 4rem }
+h1 { letter-spacing: -.02em; text-wrap: balance; padding-bottom: .25rem !important }
+h2, h3 { letter-spacing: -.01em; text-wrap: balance }
+[data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { max-width: 68ch; text-wrap: pretty }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--ink-2) !important; opacity: 1 }
 ::selection { background: #cce3fd }
+:focus-visible { outline: 2px solid var(--blue) !important; outline-offset: 2px }
+
+/* the night-sky bar */
+[data-testid="stHeader"] { background: var(--night) }
+[data-testid="stHeader"] :is(a, button, p, span) { color: var(--on-night-2) !important }
+[data-testid="stHeader"] a:hover { background: var(--night-2) }
+[data-testid="stHeader"] a:hover :is(p, span), [data-testid="stHeader"] a[aria-current] :is(p, span) { color: var(--on-night) !important }
+[data-testid="stHeader"] a[aria-current] { background: var(--night-2) !important }
+[data-testid="stHeader"] :focus-visible { outline-color: var(--star) !important }
+
+/* the transit scene: a star above its own brightness, on one time axis */
+.scene { overflow: hidden; border-radius: 10px; background: var(--night); color: var(--on-night);
+         display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 400px }
+.scene .say { padding: 32px 20px 32px 32px; display: flex; flex-direction: column; justify-content: center; gap: 28px }
+.scene h2 { color: inherit; font-size: 1.75rem !important; font-weight: 600; margin: 0; padding: 0; line-height: 1.15;
+            overflow-wrap: break-word }
+.scene p { margin: 0; line-height: 1.45 }
+.scene .quiet { color: var(--on-night-2); margin-top: 8px }
+.scene .meter { position: relative; height: 8px; border-radius: 4px; background: var(--night-2); margin: 12px 0 52px }
+.scene .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--star) }
+.scene .meter b { position: absolute; top: -4px; height: 16px; width: 2px; background: var(--on-night) }
+.scene .meter span { position: absolute; top: 16px; font-size: .875rem; color: var(--on-night-2); white-space: nowrap }
+.scene dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px;
+            margin: 0 !important; padding: 0 !important }
+.scene dt { color: var(--on-night-2); font-size: .875rem; font-weight: 400 }
+.scene dt, .scene dd { margin: 0 !important; padding: 0 !important }
+.scene dd { font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums }
+.scene figure { margin: 0; padding: 20px 16px 20px 0; display: flex; flex-direction: column; justify-content: center }
+.scene img { width: 100%; height: auto; display: block }
+.scene figcaption { color: var(--on-night-2); font-size: .875rem; line-height: 1.4; text-align: center; padding: 4px 24px 0 }
+@media (max-width: 900px) { .scene { grid-template-columns: minmax(0, 1fr) } .scene .say { padding: 24px 24px 0 }
+                            .scene figure { padding: 16px 0 24px } }
+
+/* lists and forms */
+[data-testid="InputInstructions"] { display: none }   /* it covers the number in narrow boxes; the page says it in words */
+.st-key-list [data-testid="stElementToolbar"] { display: none }   /* it covered the filter buttons */
+[data-testid="stButtonGroup"] > div { flex-wrap: wrap }
+[data-testid="stButtonGroup"] button { min-height: 2.5rem }     /* as tall as the boxes beside them */
+@media (min-width: 641px) { [data-testid="stLayoutWrapper"]:has(> .st-key-list) { position: sticky; top: 4.75rem } }
+@media (max-width: 640px) { .block-container { padding: 5rem 1rem 3rem } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important } }
 </style>""")
-# name + mark: a planet crossing its star
-st.logo("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 32" width="196" height="32">
-<circle cx="16" cy="16" r="12" fill="#f2a600"/><circle cx="21" cy="18" r="4" fill="#17202e"/>
-<text x="38" y="22" font-family="Segoe UI, Source Sans Pro, sans-serif" font-size="18" font-weight="600"
- fill="#17202e">Exoplanet Finder</text></svg>""", size="large")
+# name + mark: a planet crossing its star. The font is packed inside because an image can't use the page's own
+with open("static/InstrumentSans.woff2", "rb") as f:
+    st.logo(f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 32" width="196" height="32">
+<style>@font-face{{font-family:I;font-weight:400 700;src:url(data:font/woff2;base64,{base64.b64encode(f.read()).decode()})}}</style>
+<circle cx="16" cy="16" r="12" fill="#f7b52c"/><circle cx="21" cy="18" r="4" fill="{NIGHT}"/>
+<text x="38" y="22" font-family="I, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#eef3fb">Exoplanet Finder</text></svg>""",
+            size="large")
 
 
 # ------------------------------------------------------------------ data and models
@@ -177,51 +198,93 @@ def star_colour(kelvin):
     return [int(np.interp(kelvin, k, rgb[:, c])) for c in range(3)]
 
 
-def sky(depth_ppm=0, radius=None, star_radius=None, impact=None, kelvin=None, planet=True):
-    """The planet in front of its star at the right relative size, as an <img> tag."""
+def fold(z, reach):
+    """Readings of all orbits on top of each other: hours from mid-dip and brightness, within `reach` hours."""
+    hours = z["phase"] * 24
+    near = np.abs(hours) <= reach
+    return hours[near], z["flux"][near]
+
+
+def sky(depth_ppm=0, radius=None, star_radius=None, impact=None, kelvin=None, planet=True, duration=None, z=None):
+    """The planet crossing its star, at the right relative size, above the star's brightness on the same time axis.
+
+    With `z` the lower half shows the real readings; without it, the dip that the numbers describe.
+    """
     if known(radius) and known(star_radius) and star_radius > 0:
         size = radius * 0.009168 / star_radius                  # Earth radii to Sun radii
     else:
         size = np.sqrt(max(depth_ppm, 0) / 1e6)                 # the dip is the share of the disc covered
     big = size > 1
     size = float(np.clip(size, .006, 1))
-    R, cx, cy = 118, 165, 150
-    y = cy - min(float(impact) if known(impact) else 0, 1.0) * R
+    W, R, cx, cy = 520, 88, 260, 104
+    top, low = 238, 356                                         # where the brightness curve is drawn
+    off = min(float(impact) if known(impact) else 0, 1.0)
+    y, r = cy - off * R, size * R
+    half = max(np.sqrt(max((R + r) ** 2 - (off * R) ** 2, 0)), .45 * R)      # from first touch to mid-dip, in pixels
     c = star_colour(kelvin if known(kelvin) else 5800)
     edge = [int(v * f) for v, f in zip(c, (.78, .58, .42))]     # stars look darker towards the edge
-    disc = f"""<line x1="0" x2="330" y1="{y:.1f}" y2="{y:.1f}" stroke="#4a5d80"/>""" if planet else ""
-    dot = f"""<circle class="p" cx="{cx}" cy="{y:.1f}" r="{size * R:.2f}" fill="#0a1326"/>""" if planet else ""
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 300" width="660" height="600">
-<style>.p{{animation:cross 1.4s cubic-bezier(.16,1,.3,1) both}}@keyframes cross{{from{{transform:translateX(-190px)}}}}
+    path = dot = guide = curve = dots = ""
+    if planet:
+        path = f'<line x1="0" x2="{W}" y1="{y:.1f}" y2="{y:.1f}" stroke="#4a5d80"/>'
+        ring = f'<circle cx="{cx}" cy="{y:.1f}" r="{r + 7:.1f}" fill="none" stroke="{NIGHT}" stroke-width="2"/>' if r < 6 else ""
+        dot = f'<g class="p"><circle cx="{cx}" cy="{y:.1f}" r="{r:.2f}" fill="{NIGHT}"/>{ring}</g>'
+        guide = "".join(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y:.1f}" y2="{low + 8}" stroke="#4a5d80" stroke-dasharray="3 5"/>'
+                        for x in (cx - half, cx + half))
+    if z is not None:
+        scale = half / (duration / 2)                           # pixels per hour: the dip is as wide as the crossing
+        hours, f = fold(z, cx / scale)
+        x = cx + hours * scale
+        slot = np.floor(x / 10).astype(int)
+        mid = [((b + .5) * 10, np.median(f[slot == b])) for b in range(W // 10) if (slot == b).sum() >= 3]
+        if mid:
+            m = np.array([v for _, v in mid])
+            hi, lo = np.percentile(f, 92), min(m.min(), np.percentile(f, 8))
+            to_y = lambda v: top + (hi - v) / max(hi - lo, 1e-9) * (low - top)
+            few = np.linspace(0, len(x) - 1, min(len(x), 500)).astype(int)
+            dots = "".join(f'<circle cx="{a:.0f}" cy="{to_y(v):.0f}" r="1.6"/>' for a, v in zip(x[few], f[few])
+                           if top - 14 < to_y(v) < low + 14)
+            curve = "M" + "L".join(f"{a:.0f} {to_y(v):.1f}" for a, v in mid)
+    elif planet:
+        full = max(half - 2 * r, 0)
+        curve = f"M0 {top + 20}H{cx - half:.1f}L{cx - full:.1f} {low - 20}H{cx + full:.1f}L{cx + half:.1f} {top + 20}H{W}"
+    else:
+        curve = f"M0 {(top + low) // 2}H{W}"
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 376" width="{2 * W}" height="752">
+<style>.p{{animation:cross 1.2s cubic-bezier(.16,1,.3,1) both}}@keyframes cross{{from{{transform:translateX(-{half:.0f}px)}}}}
 @media(prefers-reduced-motion:reduce){{.p{{animation:none}}}}</style>
 <defs><radialGradient id="g"><stop offset="0" stop-color="rgb{tuple(c)}"/><stop offset=".62" stop-color="rgb{tuple(c)}"/>
 <stop offset="1" stop-color="rgb{tuple(edge)}"/></radialGradient></defs>
-{disc}<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#g)"/>{dot}</svg>"""
-    alt = "Drawing of a planet passing in front of its star" if planet else "Drawing of a star"
-    return big, f'<img alt="{alt}" src="data:image/svg+xml;base64,{base64.b64encode(svg.encode()).decode()}">'
+{path}<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#g)"/>{guide}{dot}<g fill="#7f93b5" opacity=".55">{dots}</g>
+<path d="{curve}" fill="none" stroke="{STARLIGHT}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>"""
+    alt = "A planet crossing its star, with the star's brightness below it" if planet else "A star with steady brightness"
+    says = "" if not planet else ("Below the star: its measured brightness, all orbits together. The dashed lines mark the start and end of the dip."
+                                  if z is not None else "Below the star: the calculated dip, not a measurement.")
+    return big, (f'<figure><img alt="{alt}" src="data:image/svg+xml;base64,{base64.b64encode(svg.encode()).decode()}">'
+                 + (f"<figcaption>{says}</figcaption>" if says else "") + "</figure>")
 
 
 def scene(title, score, limit, facts, picture, lines=(), kelvin=None):
-    """Verdict, score and facts beside the drawing."""
+    """The verdict, the score and the facts beside the picture."""
     big, drawing = picture
     verdict = "Looks like a planet" if score >= limit else "Likely a false alarm"
-    side = f"right:calc({100 - limit * 100:.1f}% + 0px)" if limit > .7 else f"left:{limit * 100:.1f}%"
+    side = f"right:{100 - limit * 100:.1f}%" if limit > .7 else f"left:{limit * 100:.1f}%"
     rows = "".join(f"<div><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>" for k, v in facts)
-    extra = "".join(f'<p class="quiet">{html.escape(x)}</p>' for x in lines)
+    extra = "".join(f'<p class="quiet">{html.escape(x)}</p>' for x in (title, *lines))
     st.html(f"""<section class="scene"><div class="say">
-<div><h2>{html.escape(title)}</h2><p class="verdict">{verdict}</p>{extra}</div>
+<div><h2>{verdict}</h2>{extra}</div>
 <div><p>Planet score <strong>{score:.3f}</strong></p>
 <div class="meter"><i style="width:{score * 100:.1f}%"></i><b style="left:{limit * 100:.1f}%"></b>
-<span style="{side}">flagged from {limit:.2f}</span></div></div>
-<dl>{rows}</dl></div>{drawing}</section>""")
-    st.caption(("Drawing: the star's colour follows its temperature and the sizes are to scale." if known(kelvin) else
-                "Drawing: the sizes are to scale. The star's temperature isn't known, so it is drawn like the Sun.")
+<span style="{side}">flagged from {limit:.2f}</span></div>
+<dl>{rows}</dl></div></div>{drawing}</section>""")
+    st.caption(("Planet and star are drawn to scale, in the colour of the star's temperature." if known(kelvin) else
+                "Planet and star are drawn to scale. The star's temperature isn't known, so it is drawn like the Sun.")
+               + " A ring marks a planet too small to see."
                + (" The fitted object is bigger than its star, so it cannot be a planet. It is drawn at the star's size." if big else ""))
 
 
 def empty_scene(title, text):
     st.html(f"""<section class="scene"><div class="say"><div><h2>{html.escape(title)}</h2>
-<p class="quiet" style="margin-top:8px">{html.escape(text)}</p></div></div>{sky(planet=False)[1]}</section>""")
+<p class="quiet">{html.escape(text)}</p></div></div>{sky(planet=False)[1]}</section>""")
 
 
 # ------------------------------------------------------------------ charts
@@ -229,7 +292,7 @@ def style(fig, height, x=None, y=None):
     axis = dict(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont=dict(color=MUTED, size=13),
                 title_font=dict(color=MUTED, size=13), title_standoff=12, automargin=True)
     fig.update_layout(height=height, margin=dict(l=8, r=16, t=28, b=8), plot_bgcolor="#fff", paper_bgcolor="#fff",
-                      font=dict(color=INK, size=14), hoverlabel=dict(bgcolor="#fff", font_color=INK),
+                      font=dict(color=INK, size=14, family=FONT), hoverlabel=dict(bgcolor="#fff", font_color=INK),
                       legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, title_text="", itemsizing="constant"))
     fig.update_xaxes(**axis, title_text=x)
     fig.update_yaxes(**axis, title_text=y)
@@ -242,14 +305,13 @@ def show(fig, key):
 
 def folded_chart(z, r):
     """All orbits laid on top of each other, zoomed in on the transit."""
-    hours, ppm = z["phase"] * 24, (z["flux"] - 1) * 1e6
     half = min(3 * r.duration, r.period * 12)
-    m = np.abs(hours) <= half
-    hours, ppm = hours[m], ppm[m]
+    hours, flux = fold(z, half)
+    ppm = (flux - 1) * 1e6
     edges = np.linspace(-half, half, 42)
     bins = np.digitize(hours, edges) - 1
     mids, med = zip(*[((edges[b] + edges[b + 1]) / 2, np.median(ppm[bins == b]))
-                      for b in range(41) if (bins == b).sum() >= 3]) if m.any() else ((), ())
+                      for b in range(41) if (bins == b).sum() >= 3]) if len(ppm) else ((), ())
     fig = go.Figure()
     fig.add_scatter(x=hours, y=ppm, mode="markers", name="Each brightness reading",
                     marker=dict(size=3, color="#9aa6b6", opacity=.45), hoverinfo="skip")
@@ -315,8 +377,10 @@ def candidates():
     split = SPLITS[a.selectbox("Stars", list(SPLITS))]
     hide = c.toggle("Hide NASA's answer", help="Judge the light curve yourself first, then switch this off.")
     options = ["All", "Flagged as planets", "False alarms", "Missed planets"]
-    kind = b.segmented_control("Show", options, default="All", disabled=hide, key="kind") or "All"
     d = scored(split)
+    groups = {} if d.empty else dict(zip(options, (d, d[d.flagged], d[d.flagged & (d.label == 0)], d[~d.flagged & (d.label == 1)])))
+    kind = b.segmented_control("Show", options, default="All", disabled=hide, key="kind",
+                               format_func=lambda k: f"{k} ({len(groups[k])})" if groups and not hide else k) or "All"
     if d.empty:
         st.warning("No light curves for these stars are on this computer. "
                    "Run `python src/fetch_lightcurves.py` to download them.")
@@ -325,8 +389,7 @@ def candidates():
         st.info("The models learned from these stars, so its scores here look better than they really are.",
                 icon=":material/info:")
     if not hide:
-        d = {"All": d, "Flagged as planets": d[d.flagged], "False alarms": d[d.flagged & (d.label == 0)],
-             "Missed planets": d[~d.flagged & (d.label == 1)]}[kind].reset_index(drop=True)
+        d = groups[kind].reset_index(drop=True)
         if d.empty:
             st.info("No signals of this kind among these stars.", icon=":material/check:")
             return
@@ -335,18 +398,16 @@ def candidates():
     with left.container(key="list"):
         table = pd.DataFrame({"Rank": d["rank"], "Star": d.kepid.astype(str), "Score": d[FINAL]})
         if not hide:
-            table["NASA label"] = d.av
+            table["NASA says"] = d.av.map(SHORT_LABEL)
         event = st.dataframe(
-            table, hide_index=True, height=min(560, 38 + 35 * len(table)), on_select="rerun", selection_mode="single-row",
-            selection_default={"selection": {"rows": [0]}},
+            table, hide_index=True, height=min(560, 38 + 35 * len(table)), on_select="rerun", selection_mode="single-row-required",
             key=f"list-{split}-{hide}-{kind}",
             column_config={"Rank": st.column_config.NumberColumn(width=55),
                            "Star": st.column_config.TextColumn("Star (KIC)", width=95),
                            "Score": st.column_config.ProgressColumn("Planet score", format="%.3f",
                                                                     min_value=0, max_value=1)})
-        note = f"{len(d)} signals. Tick the box beside a row to open it."
-        st.caption(note if hide else note + " PC: planet candidate. AFP: astrophysical false positive, mostly two "
-                                            "stars eclipsing each other. NTP: noise.")
+        st.caption(f"{len(d)} signals. Choose a row to see its evidence."
+                   + ("" if hide else " Most false positives are two stars eclipsing each other."))
     chosen = [i for i in event.selection.rows if i < len(d)]
     with right:
         evidence(d.iloc[chosen[0] if chosen else 0], hide, metrics["lightcurve"]["threshold"])
@@ -359,14 +420,14 @@ def evidence(r, hide, limits):
           [("One orbit", f"{r.period:.2f} days"), ("Dip lasts", f"{r.duration:.1f} hours"),
            ("Star dims by", f"{r.depth / 1e4:.3f}%"),
            ("Size if a planet", f"{r.tce_prad:,.1f} × Earth" if known(r.tce_prad) else "unknown")],
-          sky(r.depth, r.tce_prad, r.tce_sradius, r.tce_impact, r.tce_steff), lines, r.tce_steff)
+          sky(r.depth, r.tce_prad, r.tce_sradius, r.tce_impact, r.tce_steff, duration=r.duration, z=z), lines, r.tce_steff)
     charts(z, r)
     methods({m: r[m] for m in (FINAL, DUAL, SLIDE5, BLS)}, limits)
 
 
 def charts(z, r):
-    fold, time, views = st.tabs(["Folded dip", "Light curve", "Why this score"])
-    with fold:
+    folded, time, views = st.tabs(["Folded dip", "Light curve", "Why this score"])
+    with folded:
         show(folded_chart(z, r), "fold")
         st.caption("Every orbit laid on top of the others. A planet usually gives a flat-bottomed dip; "
                    "a deep V shape often means two stars eclipsing.")
@@ -429,24 +490,28 @@ def check_measurements():
     cat = data()[1]
     left, right = st.columns([5, 8], gap="large")
     with left:
-        pick = st.selectbox("Start from", [-1, -2, *cat.index[:3000]],
+        pick = st.selectbox("Start from", [-2, -1, *cat.index[:3000]],
                             format_func=lambda k: "Blank, I'll type my own values" if k == -1 else
                             "Example: a Jupiter-size planet" if k == -2 else
                             f"KIC {cat.kepid[k]}, signal {cat.tce_plnt_num[k]} ({MEANING[cat.av_training_set[k]]})")
         blank = pick < 0
         original = (pd.DataFrame([{f: JUPITER.get(f, np.nan) if pick == -2 else np.nan for f in FEATURES}]) if blank else cat.loc[[pick], FEATURES]).astype(float)
         row = original.copy()
-        cols = st.columns(2)
-        for j, (f, label, fmt) in enumerate(FIELDS):
+        first, more = st.container(), st.container()
+        first.markdown("**Required**")
+        more.markdown("**Optional, for a better answer**")
+        cells = {f: c for box, group in ((first, True), (more, False))
+                 for f, c in zip([f for f, _, _ in FIELDS if (f in NEEDED) == group], box.columns(2) * 3)}
+        for f, label, fmt in FIELDS:
             real = original[f].iloc[0]
-            value = cols[j % 2].number_input(label + (" *" if f in NEEDED else ""), min_value=0.0, format=fmt,
+            value = cells[f].number_input(label, min_value=0.0, format=fmt,
                                              value=float(max(real, 0)) if pd.notna(real) else None, key=f"{f}-{pick}",
                                              placeholder="Required" if f in NEEDED else "Optional")
             if value is None:
                 row[f] = np.nan
             elif pd.isna(real) or value != max(real, 0):         # untouched values stay exactly as they were
                 row[f] = value
-        st.caption("Press Enter after typing a value. 10,000 ppm means the star looks 1% dimmer. Fields marked * are required.")
+        st.caption("Press Enter after typing a value. 10,000 ppm means the star looks 1% dimmer.")
     v = row.iloc[0]
     with right:
         missing = [label for f, label, _ in FIELDS if f in NEEDED and not (pd.notna(v[f]) and v[f] > 0)]
@@ -485,35 +550,55 @@ def check_measurements():
                        "values. The model may have been trained on this signal.")
 
 
+LONGEST_RECORDING = 4000     # days; Kepler watched for 1,600. Longer spans would make the dip search run out of memory
+SHORTEST_ORBIT = .1          # days; a star's surface is in the way of anything faster
+
+
+class BadFile(ValueError):
+    """A problem with an uploaded file, in words that are safe to show on the page."""
+
+
 def read_light_curve(file):
     """Time (days) and brightness from a CSV/text table or a Kepler FITS file."""
     if file.name.lower().endswith((".fits", ".fit")):
         from astropy.io import fits
-        with fits.open(file) as h:
-            d = h[1].data
-            names = {c.upper(): c for c in d.columns.names}
+        with fits.open(file, disable_image_compression=True) as h:
+            columns = h[1].columns
+            names = {c.upper(): c for c in columns.names}
             flux = next((names[c] for c in ("PDCSAP_FLUX", "SAP_FLUX", "FLUX") if c in names), None)
             if "TIME" not in names or flux is None:
-                raise ValueError("This FITS file has no TIME and FLUX columns.")
+                raise BadFile("This FITS file has no TIME and FLUX columns.")
+            # one number per row only: list columns can unpack a small file into many gigabytes
+            if any(columns.dtype[names[c]].shape for c in ("TIME", flux.upper(), "SAP_QUALITY") if c in names):
+                raise BadFile("The TIME and FLUX columns must hold one number per row.")
+            d = h[1].data
             t, f = np.array(d[names["TIME"]], float), np.array(d[flux], float)
             good = np.array(d[names["SAP_QUALITY"]]) == 0 if "SAP_QUALITY" in names else np.ones(len(t), bool)
             t, f = t[good], f[good]
     else:
-        table = pd.read_csv(file, sep=None, engine="python", comment="#")
+        # find the separator by counting: pandas' own guess can hang on a strange first line
+        head = next((line for line in file if line.strip() and not line.lstrip().startswith(b"#")), b"")
+        if len(head) > 10_000:
+            raise BadFile("The first line is too long to be a row of column names.")
+        sep = max(",;\t|", key=lambda c: head.count(c.encode()))
+        file.seek(0)
+        table = pd.read_csv(file, sep=sep if sep.encode() in head else r"\s+", comment="#", skipinitialspace=True)
         cols = {str(c).strip().lower(): c for c in table.columns}
         time = next((cols[c] for c in cols if c in ("time", "t", "bjd", "bkjd", "btjd", "date")), None)
         flux = next((cols[c] for c in ("pdcsap_flux", "flux", "sap_flux", "brightness", "f") if c in cols), None)
         if time is None or flux is None:
-            raise ValueError("The file needs a column named time (in days) and one named flux.")
+            raise BadFile("The file needs a column named time (in days) and one named flux.")
         t, f = (pd.to_numeric(table[c], errors="coerce").to_numpy(float) for c in (time, flux))
     good = np.isfinite(t) & np.isfinite(f)
     t, f = t[good], f[good]
     if len(t) < 100:
-        raise ValueError(f"Only {len(t)} usable readings were found. At least 100 are needed.")
+        raise BadFile(f"Only {len(t)} usable readings were found. At least 100 are needed.")
     if np.median(f) <= 0:
-        raise ValueError("The flux values must be positive brightness readings, not magnitudes or differences.")
+        raise BadFile("The flux values must be positive brightness readings, not magnitudes or differences.")
     if np.median(np.diff(np.sort(t))) > .5:
-        raise ValueError("The readings are more than half a day apart. Check that the time column is in days, not hours or seconds.")
+        raise BadFile("The readings are more than half a day apart. Check that the time column is in days, not hours or seconds.")
+    if np.ptp(t) > LONGEST_RECORDING:
+        raise BadFile(f"The readings span more than {LONGEST_RECORDING:,} days. Check the time column for wrong values.")
     order = np.argsort(t)
     t, f = t[order], f[order] / np.median(f)
     step = np.median(np.diff(t))
@@ -537,7 +622,7 @@ def open_light_curve(file):
     """(time, brightness, None) or (None, None, what went wrong)."""
     try:
         return *read_light_curve(file), None
-    except ValueError as e:
+    except BadFile as e:
         return None, None, str(e)
     except Exception:
         return None, None, "This file could not be read. Save it as a CSV with two columns, time and flux."
@@ -582,11 +667,11 @@ def check_file():
             st.session_state.setdefault(key, EXAMPLE[name] if sample else None)
         if st.button("Find the dip for me", disabled=t is None, icon=":material/search:"):
             search_dip(t, f_, keys)
-        period = st.number_input("Orbit (days) *", min_value=0.0, value=None, format="%.5f", key=keys[0])
-        t0 = st.number_input("Middle of any one dip (days) *", value=None, format="%.4f", key=keys[1],
+        period = st.number_input("Orbit (days)", min_value=0.0, value=None, format="%.5f", key=keys[0])
+        t0 = st.number_input("Middle of any one dip (days)", value=None, format="%.4f", key=keys[1],
                              help="On the same clock as the file's time column.")
-        dur = st.number_input("Dip duration (hours) *", min_value=0.0, value=None, format="%.2f", key=keys[2])
-        st.caption("Don't know these values? The search fills them in; it can take up to 20 seconds. "
+        dur = st.number_input("Dip duration (hours)", min_value=0.0, value=None, format="%.2f", key=keys[2])
+        st.caption("All three values are needed. Don't know them? The search fills them in: about 10 seconds for a year of data, over a minute for four years. "
                    "Press Enter after typing a value. The file stays on this computer.")
     with right:
         if not (file or sample):
@@ -599,6 +684,9 @@ def check_file():
         if not period or t0 is None or not dur:
             st.info(f"Read {len(t):,} readings over {t[-1] - t[0]:.0f} days. Now choose **Find the dip for me**, or enter "
                     "the orbit, the middle of one dip and the dip duration.", icon=":material/edit:")
+            return
+        if period < SHORTEST_ORBIT:
+            st.error(f"The orbit must be at least {SHORTEST_ORBIT} days. Check that it is in days.", icon=":material/error:")
             return
         if dur / 24 >= period / 2:
             st.error("The dip must last less than half an orbit. Check the orbit (days) and the duration (hours).",
@@ -623,7 +711,7 @@ def check_file():
         dips = len(np.unique(np.round((t[phase < dur / 48] - t0) / period)))
         scene("Example: KIC 9651234" if sample else "Your light curve", score[FINAL], limits[FINAL],
               [("One orbit", f"{period:.2f} days"), ("Dip lasts", f"{dur:.1f} hours"),
-               ("Star dims by", f"{depth / 1e4:.3f}%"), ("Dips in the file", str(dips))], sky(depth))
+               ("Star dims by", f"{max(depth, 0) / 1e4:.3f}%"), ("Dips in the file", str(dips))], sky(depth, duration=dur, z=z))
         if score[BLS] < NOISE:
             st.warning("There is no clear dip at these times, so the score means little. Check the orbit and the middle of the dip.",
                        icon=":material/warning:")
@@ -646,35 +734,39 @@ def results():
                 f"and {len(neg)} false positives. BLS signal strength is the classical measure we promised to beat. "
                 "The simple model is a logistic regression on the same 11 measurements the final model uses.")
 
+    ci = pd.read_csv("screenshots/bootstrap_ci.csv", index_col=0)
+    order = [BLS, RULE, SLIDE5, SIMPLE, DUAL, FINAL]             # both charts list the methods in this order
+    ours = [BLUE if m == FINAL else QUIET for m in order]
     a, b = st.columns(2, gap="large")
     with a:
-        st.header("False alarms, by cause", anchor=False)
+        st.header("False alarms", anchor=False)
         fig = go.Figure()
-        groups = [("AFP", "Eclipsing binaries<br>and similar"), ("NTP", "Noise")]
-        for m in (BLS, SIMPLE, SLIDE5, DUAL, FINAL):
+        for g, what, fade in (("AFP", "eclipsing stars and similar", 1), ("NTP", "noise", .45)):
             n = [int(easy.loc[m, g]) if m in easy.index else
-                 int((neg[neg.av == g][m] >= lcm.loc[m, "threshold"]).sum()) for g, _ in groups]
-            fig.add_bar(x=[t for _, t in groups], y=n, name=NAME[m], marker=dict(color=COLOUR[m], cornerradius=4),
-                        width=.15, text=n, textposition="outside", cliponaxis=False,
-                        hovertemplate=NAME[m] + ": %{y} false alarms<extra></extra>")
-        fig.update_layout(barmode="group", bargap=.3)
-        style(fig, 360, None, "Signals wrongly flagged").update_xaxes(showgrid=False)
-        show(fig, "alarms")
-        st.caption(f"Out of {(neg.av == 'AFP').sum()} astrophysical false positives and {(neg.av == 'NTP').sum()} "
-                   "noise signals. The noise group is small, so treat it as rough.")
+                 int((neg[neg.av == g][m] >= lcm.loc[m, "threshold"]).sum()) for m in order]
+            fig.add_bar(x=n, y=[NAME[m] for m in order], orientation="h", width=.56, showlegend=False,
+                        marker=dict(color=ours, opacity=fade, line=dict(color="#fff", width=1)),
+                        hovertemplate="%{y}: %{x} from " + what + "<extra></extra>")
+        total = np.sum([bar.x for bar in fig.data], axis=0)
+        fig.add_scatter(x=total, y=[NAME[m] for m in order], mode="text", text=[f"  <b>{v}</b>" for v in total],
+                        textposition="middle right", showlegend=False, hoverinfo="skip", cliponaxis=False)
+        fig.update_layout(barmode="stack")
+        fig.update_xaxes(range=[0, 66])
+        show(style(fig, 340, "Signals wrongly flagged").update_yaxes(showgrid=False), "alarms")
+        st.caption(f"The pale end of each bar is noise. There are {(neg.av == 'AFP').sum()} astrophysical false positives and "
+                   f"only {(neg.av == 'NTP').sum()} noise signals, so treat the noise part as rough.")
     with b:
         st.header("Ranking quality (ROC-AUC)", anchor=False)
-        ci = pd.read_csv("screenshots/bootstrap_ci.csv", index_col=0)
         fig = go.Figure()
-        for m in (BLS, RULE, SLIDE5, SIMPLE, DUAL, FINAL):
+        for m, colour in zip(order, ours):
             v, lo, hi = easy.loc[m, ["ROC_AUC", "low", "high"]] if m in easy.index else (lcm.loc[m, "ROC_AUC"], *ci.loc[m, ["low", "high"]])
-            fig.add_scatter(x=[v], y=[NAME[m]], mode="markers+text", text=[f"{v:.3f}"], textposition="top center",
-                            marker=dict(size=13, color=COLOUR[m]), showlegend=False, cliponaxis=False,
+            fig.add_scatter(x=[v], y=[NAME[m]], mode="markers+text", text=[f"<b>{v:.3f}</b>"], textposition="top center",
+                            marker=dict(size=13, color=colour), showlegend=False, cliponaxis=False,
                             error_x=dict(type="data", symmetric=False, array=[hi - v], arrayminus=[v - lo],
-                                         color=COLOUR[m], thickness=2.5, width=6),
+                                         color=colour, thickness=2.5, width=0),
                             hovertemplate=f"{NAME[m]}: {v:.3f}<br>95% interval {lo:.3f} to {hi:.3f}<extra></extra>")
         fig.update_xaxes(range=[.48, 1.0])
-        show(style(fig, 360, "0.5 is guessing, 1.0 is perfect"), "auc")
+        show(style(fig, 340, "0.5 is guessing, 1.0 is perfect").update_yaxes(showgrid=False), "auc")
         st.caption("Lines show the 95% interval from resampling the test stars 2,000 times. They leave out the "
                    "luck of a single training run.")
 
@@ -686,24 +778,30 @@ def results():
     cv = pd.read_csv("screenshots/repeat_runs.csv", index_col=0)
     over = pd.read_csv("screenshots/gain_over_simple.csv", index_col=0).loc["Final model"]
     trees_add = cv.loc["gain: adding trees to five CNNs"]
-    st.markdown(f"**The final model** averages five dual-view CNNs, which judge the shape of the dip, with boosted trees, which "
+    a, b = st.columns(2, gap="large")
+    a.subheader("The measurements help, a little", anchor=False)
+    a.markdown(f"The final model averages five dual-view CNNs, which judge the shape of the dip, with boosted trees, which "
                 f"judge its measurements. On the 1,190 training and validation stars, each scored by a version that had not "
                 f"seen it, ROC-AUC is {cv.ROC_AUC['Five dual-view CNNs, averaged']:.3f} for the CNNs, "
                 f"{cv.ROC_AUC['Trees on measurements']:.3f} for the trees and {cv.ROC_AUC['Five CNNs + trees']:.3f} for both. The trees add "
                 f"{trees_add.ROC_AUC:.3f} (95% interval {trees_add.low:.3f} to {trees_add.high:.3f}). On these {len(d)} test stars the gain over a single CNN is unclear "
                 f"(95% interval {gain.low:+.3f} to {gain.high:+.3f}), and the final model raises "
                 f"{alarms[FINAL]} false alarms against {alarms[DUAL]}.")
-    st.markdown(f"**Simple rules get far.** Dividing the dip's duration by the orbit, with no training, already leaves only "
+    b.subheader("Simple rules get far", anchor=False)
+    b.markdown(f"Dividing the dip's duration by the orbit, with no training, already leaves only "
                 f"{easy.loc[RULE, 'False alarms']} false alarms. In this data planets have longer orbits than false positives, "
                 "so their dips fill a smaller part of the orbit. On ranking, the final model clearly beats the simple model "
                 f"(ROC-AUC gain {over.gain:.3f}, 95% interval {over.low:.3f} to {over.high:.3f}). A single dual-view CNN does not.")
     share = data()[1].label.mean()
     hit, slip = lcm.loc[FINAL, "Recall"], alarms[FINAL] / len(neg)
-    st.markdown(f"Half of these test signals are planet candidates. In NASA's full labelled list only {share:.0%} are. At that "
+    a, b = st.columns(2, gap="large")
+    a.subheader("Expect lower precision in real use", anchor=False)
+    a.markdown(f"Half of these test signals are planet candidates. In NASA's full labelled list only {share:.0%} are. At that "
                 f"share, about **{hit * share / (hit * share + slip * (1 - share)):.0%}** of the signals the final model "
                 f"flags would be planet candidates, not {lcm.loc[FINAL, 'Precision']:.0%}. This assumes the same kinds of "
                 "false positives.")
-    st.markdown("BLS finds dips; it was not built to judge them. Kepler's own search had already found every signal "
+    b.subheader("BLS finds dips; it was not built to judge them", anchor=False)
+    b.markdown("Kepler's own search had already found every signal "
                 "here, so BLS signal strength is an easy measure to beat. The models are a **checking step after "
                 "detection**, not a replacement for BLS.")
 
@@ -719,12 +817,12 @@ def intro():
     st.title("How the exoplanet finder works")
     st.markdown("When a planet passes in front of its star, the star looks slightly dimmer. The dip repeats once "
                 "per orbit. Eclipsing stars and noise can cause similar dips, and the models learn to tell them apart.")
-    st.markdown("The drawing shows a Jupiter-size planet and a Sun-like star, to scale. The planet hides 1% of the star's "
-                "light. An Earth would hide less than 0.01%.")
+    st.markdown("The drawing shows a Jupiter-size planet and a Sun-like star, to scale, with the star's brightness below. "
+                "The planet hides 1% of the light. An Earth would hide less than 0.01%.")
 
 
 def method():
-    a, b = st.columns([8, 5], gap="large", vertical_alignment="center")
+    a, b = st.columns(2, gap="large")
     with a:
         intro()
     with b:
